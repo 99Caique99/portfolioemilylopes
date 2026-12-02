@@ -15,9 +15,9 @@ if (!G) h.classList.add('sem-gsap');
 let lenis = null;
 
 /* Divide um texto em letras mascaradas, preservando a leitura (aria-label) */
-function letras(el, { mascara = true, inicio = 0 } = {}) {
+function letras(el, { mascara = true, inicio = 0, rotulo = true } = {}) {
   const txt = el.textContent;
-  el.setAttribute('aria-label', txt.trim());
+  if (rotulo) el.setAttribute('aria-label', txt.trim());
   el.textContent = '';
   [...txt].forEach((ch, i) => {
     const l = d.createElement('span');
@@ -80,8 +80,8 @@ function digitacao() {
 
 /* ---------------- Hero: preloader + intro ---------------- */
 const nomeEmily = $('.hero__palavra--emily'), nomeLopes = $('.hero__palavra--lopes');
-const n1 = letras(nomeEmily);
-letras(nomeLopes, { inicio: n1 });
+const n1 = letras(nomeEmily, { rotulo: false });
+letras(nomeLopes, { inicio: n1, rotulo: false });
 $('.hero__nome').setAttribute('aria-label', 'Emily Lopes');
 
 function introHero() {
@@ -205,9 +205,8 @@ if (mqFino.matches) $$('.link-roll').forEach((a) => {
   a.setAttribute('aria-label', t);
   a.textContent = '';
   const roll = d.createElement('span'); roll.className = 'roll'; roll.setAttribute('aria-hidden', 'true');
-  const um = d.createElement('span'); um.textContent = t; letras(um, { mascara: false });
-  const dois = d.createElement('span'); dois.className = 'roll__copia'; dois.textContent = t; letras(dois, { mascara: false });
-  um.removeAttribute('aria-label'); dois.removeAttribute('aria-label');
+  const um = d.createElement('span'); um.textContent = t; letras(um, { mascara: false, rotulo: false });
+  const dois = d.createElement('span'); dois.className = 'roll__copia'; dois.textContent = t; letras(dois, { mascara: false, rotulo: false });
   roll.append(um, dois); a.append(roll);
 });
 
@@ -532,18 +531,20 @@ function motion() {
     extra = Math.min(Math.abs(v) / 4, 900);
   } });
 
-  // Utilitários de revelação
+  // Utilitários de revelação. O SplitText só divide o texto quando ele se aproxima
+  // da tela: o trabalho de layout fica espalhado e não pesa no carregamento.
+  const tardio = (el, f) => ST.create({ trigger: el, start: 'top bottom+=400', once: true, onEnter: f });
   const linhas = (sel, opts = {}) => $$(sel).forEach((el) => {
     if (!Split) return G.from(el, { opacity: 0, y: 30, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
-    Split.create(el, { type: 'lines', mask: 'lines', linesClass: 'linha', aria: 'auto', autoSplit: true,
+    tardio(el, () => Split.create(el, { type: 'lines', mask: 'lines', linesClass: 'linha', aria: 'none', autoSplit: true,
       onSplit: (s) => G.from(s.lines, { yPercent: 105, duration: 1.2, stagger: .1, ...opts,
-        scrollTrigger: { trigger: el, start: 'top 86%', once: true } }) });
+        scrollTrigger: { trigger: el, start: 'top 86%', once: true } }) }));
   });
   const linhasFade = (sel) => $$(sel).forEach((el) => {
     if (!Split) return G.from(el, { opacity: 0, y: 24, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
-    Split.create(el, { type: 'lines', aria: 'auto', autoSplit: true,
+    tardio(el, () => Split.create(el, { type: 'lines', aria: 'none', autoSplit: true,
       onSplit: (s) => G.from(s.lines, { opacity: 0, y: 18, stagger: .1, duration: .8, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true } }) });
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true } }) }));
   });
   const surgir = (sel, v = {}) => $$(sel).forEach((el) => G.from(el, { opacity: 0, y: 30, ...v, scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
 
@@ -580,7 +581,10 @@ function motion() {
       lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y);
     };
     tr.addEventListener('focusin', aoFoco);
-    return () => { obras.classList.remove('obras--fixada'); tr.removeEventListener('focusin', aoFoco); };
+    // inclinação pela velocidade do scroll horizontal
+    const inclinar = G.quickTo('.obra__midia', 'skewX', { duration: .5, ease: 'power3' });
+    const stVel = ST.create({ trigger: obras, start: 'top top', end: () => '+=' + dist(), onUpdate: (s) => inclinar(G.utils.clamp(-7, 7, s.getVelocity() / -300)), onLeave: () => inclinar(0), onLeaveBack: () => inclinar(0) });
+    return () => { obras.classList.remove('obras--fixada'); tr.removeEventListener('focusin', aoFoco); stVel.kill(); };
   });
   mm.add('(max-width:1023px)', () => {
     G.from('.obra', { opacity: 0, x: 60, stagger: .1, duration: 1.2, scrollTrigger: { trigger: '.obras', start: 'top 80%', once: true } });
@@ -592,6 +596,15 @@ function motion() {
     const tl = G.timeline({ scrollTrigger: { trigger: f, start: 'top 88%', once: true } });
     tl.fromTo(mold, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut' })
       .fromTo(img, { scale: 1.2 }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 0.1);
+  });
+  mm.add('(min-width:1024px) and (pointer:fine)', () => {
+    const mx = G.quickTo('.hero__midia', 'x', { duration: 1.2, ease: 'power3' }), my = G.quickTo('.hero__midia', 'y', { duration: 1.2, ease: 'power3' });
+    const hero = $('.hero');
+    const mover = (e) => { mx((e.clientX / innerWidth - .5) * -24); my((e.clientY / innerHeight - .5) * -16); };
+    hero.addEventListener('pointermove', mover);
+    const escala = G.quickTo('.foto__moldura', 'skewY', { duration: .6, ease: 'power3' });
+    const stVel = ST.create({ trigger: '.fotos', start: 'top bottom', end: 'bottom top', onUpdate: (s) => escala(G.utils.clamp(-3, 3, s.getVelocity() / 900)), onLeave: () => escala(0), onLeaveBack: () => escala(0) });
+    return () => { hero.removeEventListener('pointermove', mover); stVel.kill(); };
   });
   mm.add('(min-width:768px)', () => {
     const vel = [-6, 14, -10, 10, -4, 18];
@@ -693,7 +706,9 @@ function ponteiro() {
 }
 
 /* ---------------- Início ---------------- */
-if (comMotion) motion();
+// o motion é montado fora da tarefa crítica (não bloqueia a primeira pintura)
+const quandoOcioso = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+if (comMotion) quandoOcioso(() => { motion(); temaHeader(); }, { timeout: 1200 });
 else {
   if (reduzido) motionReduzido();
   let pendente = false;

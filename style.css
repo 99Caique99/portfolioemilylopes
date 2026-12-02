@@ -228,6 +228,7 @@ em{font-style:italic}
   isolation:isolate;
 }
 .hero__midia{position:absolute;inset:0;z-index:-2;overflow:hidden}
+@media (min-width:1024px) and (pointer:fine){.hero__midia{inset:-20px}}
 .hero__img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;transform-origin:50% 40%}
 .hero__veu{
   position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -302,8 +303,6 @@ em{font-style:italic}
 .js:not(.reduzido):not(.sem-gsap) .hero .letra{transform:translateY(130%);transition:transform var(--dur-grande) var(--ease-out);transition-delay:calc(var(--i) * var(--stagger-letra) + .1s)}
 .js:not(.reduzido):not(.sem-gsap) .hero__tag,
 .js:not(.reduzido):not(.sem-gsap) .hero__digitacao,
-.js:not(.reduzido):not(.sem-gsap) .hero__sub,
-.js:not(.reduzido):not(.sem-gsap) .hero__botoes,
 .js:not(.reduzido):not(.sem-gsap) .hero__rolagem,
 .js:not(.reduzido):not(.sem-gsap) .hero__marcas{opacity:0;transform:translateY(16px);transition:opacity var(--dur) var(--ease-out),transform var(--dur) var(--ease-out)}
 .js:not(.reduzido):not(.sem-gsap):not(.com-preloader) .hero__midia{clip-path:inset(48% 0 48% 0);transition:clip-path var(--dur-grande) var(--ease-in-out)}
@@ -763,6 +762,10 @@ html:not(.js) .servico__texto{opacity:1;padding-bottom:1.5rem}
   .carrossel__botao:hover,.video__alternar:hover{background:var(--acento)}
 
   .servico__gatilho:hover .servico__icone{color:var(--acento-txt)}
+  .foto__moldura img{transition:scale 1.2s var(--ease-out)}
+  .foto__abrir:hover .foto__moldura img{scale:1.05}
+  .foto:hover .numero-indice{color:var(--acento-txt)}
+  .numero-indice{transition:color var(--dur-micro)}
 
   .botao-link-instagram:hover{background:var(--papel);color:var(--tinta);border-color:var(--papel)}
   .botao-link-whatsapp:hover{background:#9c2f18}
