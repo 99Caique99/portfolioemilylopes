@@ -78,38 +78,15 @@ function digitacao() {
   passo();
 }
 
-/* ---------------- Hero: preloader + intro ---------------- */
-const nomeEmily = $('.hero__palavra--emily'), nomeLopes = $('.hero__palavra--lopes');
-const n1 = letras(nomeEmily, { rotulo: false });
-letras(nomeLopes, { inicio: n1, rotulo: false });
-$('.hero__nome').setAttribute('aria-label', 'Emily Lopes');
-
-function introHero() {
-  h.classList.add('hero-entrou');
-  setTimeout(digitacao, reduzido ? 0 : 900);
-  setTimeout(() => { h.classList.add('hero-pronto'); if (comMotion) scrubHero(); }, 2100);
-}
-
-function preloader() {
+/* ---------------- Hero sem motion ----------------
+   Movimento reduzido ou CDN indisponível: tudo aparece, digitação simples.
+   A versão completa (preloader, filme, WebGL) fica em js/hero.js. */
+function heroSimples() {
   const pre = $('.preloader');
-  if (!h.classList.contains('com-preloader') || !G) { pre.remove(); h.classList.remove('com-preloader'); introHero(); return; }
-  const cont = $('.preloader__contador', pre);
-  const img = $('.hero__img');
-  const t0 = performance.now(), MIN = 1000, MAX = 1300;
-  let pronto = img.complete;
-  if (!pronto) img.addEventListener('load', () => (pronto = true), { once: true });
-  const tick = (t) => {
-    const dt = t - t0;
-    const alvo = pronto || dt > MAX ? Math.min(1, dt / MIN) : Math.min(.9, dt / MAX);
-    const v = Math.round(alvo * 100), e = 1 - Math.pow(1 - alvo, 3);
-    cont.textContent = String(v).padStart(3, '0');
-    pre.style.setProperty('--p', e.toFixed(3));
-    pre.style.setProperty('--desfoque', (18 * (1 - e)).toFixed(2) + 'px'); // o nome entra em foco
-    if (v < 100) return requestAnimationFrame(tick);
-    setTimeout(() => { pre.classList.add('saindo'); setTimeout(introHero, 120); }, 180);
-    setTimeout(() => { pre.remove(); h.classList.remove('com-preloader'); }, 1100);
-  };
-  requestAnimationFrame(tick);
+  if (pre) pre.remove();
+  h.classList.remove('com-preloader');
+  h.classList.add('hero-entrou', 'filme-pronto');
+  digitacao();
 }
 
 /* ---------------- Header: some ao descer, volta ao subir ---------------- */
@@ -492,17 +469,6 @@ abertura(reduzido || !G ? .7 : 0);
    ========================================================================= */
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
-function scrubHero() {
-  const hero = $('.hero'), st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
-  // ao sair, a foto recua para um quadro e perde o foco
-  G.fromTo('.hero__midia', { clipPath: 'inset(0% 0% 0% 0% round 0px)', filter: 'blur(0px)', scale: 1 }, { clipPath: 'inset(9% 7% 9% 7% round 18px)', filter: 'blur(10px)', scale: .96, ease: 'none',
-    scrollTrigger: { ...st, onLeaveBack: () => G.set('.hero__midia', { filter: 'none' }) } });
-  G.to(nomeEmily, { xPercent: -30, ease: 'none', scrollTrigger: st });
-  G.to(nomeLopes, { xPercent: 30, ease: 'none', scrollTrigger: st });
-  G.to('.hero__mira', { scale: 1.6, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: '40% top', scrub: true } });
-  G.to('.hero__conteudo > :not(.hero__nome), .hero__rolagem', { opacity: 0, y: -40, ease: 'none', scrollTrigger: { trigger: hero, start: '15% top', end: '60% top', scrub: true } });
-}
-
 /* Puxar foco: a imagem entra desfocada e fica nítida (sem filtro no repouso) */
 function puxarFoco(el, { inicio = 'top bottom', fim = 'top 55%', blur = 16, escala = 1.12, gatilho } = {}) {
   G.fromTo(el, { filter: `blur(${blur}px)`, scale: escala }, { filter: 'blur(0px)', scale: 1, ease: 'none',
@@ -578,6 +544,7 @@ async function motion() {
     G.ticker.add((t) => lenis.raf(t * 1000));
     G.ticker.lagSmoothing(0);
     h.classList.add('lenis');
+    window.__lenis = lenis; dispatchEvent(new Event('el:lenis'));
   }
 
   // Letreiro: velocidade, direção e inclinação ligadas ao scroll
@@ -686,16 +653,6 @@ async function motion() {
   });
 
   await pausa();
-  // Hero: parallax do mouse
-  mm.add('(min-width:1024px) and (pointer:fine)', () => {
-    const mx = G.quickTo('.hero__midia', 'x', { duration: 1.2, ease: 'power3' }), my = G.quickTo('.hero__midia', 'y', { duration: 1.2, ease: 'power3' });
-    const mira = G.quickTo('.hero__mira', 'x', { duration: 1.6, ease: 'power3' }), miraY = G.quickTo('.hero__mira', 'y', { duration: 1.6, ease: 'power3' });
-    const hero = $('.hero');
-    const mover = (e) => { const px = e.clientX / innerWidth - .5, py = e.clientY / innerHeight - .5; mx(px * -24); my(py * -16); mira(px * 60); miraY(py * 40); };
-    hero.addEventListener('pointermove', mover);
-    return () => hero.removeEventListener('pointermove', mover);
-  });
-
   await pausa();
   // Contato: letras ligadas ao scroll + íris abrindo
   const titulo = $('.contato__titulo');
@@ -768,5 +725,5 @@ else {
 }
 temaHeader();
 ponteiro();
-preloader();
+if (!comMotion) heroSimples();
 })();

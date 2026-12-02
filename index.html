@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Emily Lopes | Fotografia & Social Media</title>
 <meta name="description" content="Eternizando momentos únicos e construindo presenças digitais autênticas com uma estética visual que transcende.">
-<meta name="theme-color" content="#0B0A09">
+<meta name="theme-color" content="#0E0D0C">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Emily Lopes | Fotografia & Social Media">
@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="Emily Lopes | Fotografia & Social Media">
 <meta name="twitter:description" content="Eternizando momentos únicos e construindo presenças digitais autênticas com uma estética visual que transcende.">
 <meta name="twitter:image" content="https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0A09'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FF5A36'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E0D0C'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FF5A36'/%3E%3C/svg%3E">
 
 <!-- Antes de qualquer pintura: marca JS, motion e primeira visita (preloader) -->
 <script>
@@ -28,6 +28,7 @@ setTimeout(function(){if(!window.gsap){h.classList.add('sem-gsap');h.classList.r
 </script>
 
 <link rel="preconnect" href="https://i.ibb.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg" fetchpriority="high">
@@ -37,26 +38,38 @@ setTimeout(function(){if(!window.gsap){h.classList.add('sem-gsap');h.classList.r
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..500&family=Geist+Mono:wght@400&family=Instrument+Serif:ital@0;1&family=Mrs+Saint+Delafield&display=swap"></noscript>
 <link rel="stylesheet" href="style.css">
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js" defer></script>
-<script src="script.js" defer></script>
+<!-- ES modules via import map (versões fixas). Ordem: núcleo (bibliotecas) → interações → hero/WebGL -->
+<script type="importmap">
+{"imports":{
+  "gsap":"https://cdn.jsdelivr.net/npm/gsap@3.14.2/index.js",
+  "gsap/":"https://cdn.jsdelivr.net/npm/gsap@3.14.2/",
+  "lenis":"https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.mjs",
+  "ogl/":"https://cdn.jsdelivr.net/npm/ogl@1.0.11/src/"
+}}
+</script>
+<script type="module">
+// Só depois da primeira pintura: os módulos não disputam banda com a foto do hero e as fontes.
+// script.js roda mesmo se o CDN falhar (sem motion); hero.js precisa do núcleo.
+const carregar = () => import('./js/nucleo.js')
+  .then(() => import('./script.js')).then(() => import('./js/hero.js'))
+  .catch(() => import('./script.js'));
+requestAnimationFrame(() => setTimeout(carregar, 0));
+</script>
 </head>
 <body>
 
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- Ornamentos globais: grão de filme e preloader (decorativos) -->
+<!-- Ornamentos globais (decorativos): grão, linhas de filme e preloader -->
 <div class="grao" aria-hidden="true"></div>
+<div class="filme" aria-hidden="true">
+  <div class="filme__faixa filme__faixa--sup"><div class="filme__fita"></div></div>
+  <div class="filme__faixa filme__faixa--inf"><div class="filme__fita"></div><span class="filme__contador">00</span></div>
+</div>
 <div class="preloader" aria-hidden="true">
   <div class="preloader__cortina preloader__cortina--sup"></div>
   <div class="preloader__cortina preloader__cortina--inf"></div>
-  <div class="preloader__miolo">
-    <span class="preloader__nome">Emily Lopes</span>
-    <span class="preloader__mira"><i></i><i></i><i></i><i></i></span>
-    <span class="preloader__contador">000</span>
-  </div>
+  <span class="preloader__contador">00</span>
 </div>
 
 <header id="cabecalho-principal" class="cabecalho">
@@ -95,7 +108,6 @@ setTimeout(function(){if(!window.gsap){h.classList.add('sem-gsap');h.classList.r
       width="1080" height="1440" fetchpriority="high">
   </div>
   <div class="hero__veu" aria-hidden="true"></div>
-  <div class="hero__mira ornamento" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="hero__mira-ponto"></span></div>
 
   <div class="hero__conteudo">
     <p class="hero__tag">Fotografia & Social Media</p>

@@ -85,12 +85,23 @@ def js_arrays(src):
 
 def extract(root):
     root = Path(root)
-    p = P(); p.feed((root/"index.html").read_text(encoding="utf-8"))
-    js = ""
-    for s in p.scripts:
+    html = (root/"index.html").read_text(encoding="utf-8")
+    p = P(); p.feed(html)
+    # scripts por src e módulos locais carregados com import('./...'), seguindo os imports locais
+    fila = list(p.scripts) + re.findall(r"import\(\s*['\"]\./([^'\"]+)['\"]\s*\)", html)
+    vistos, arr = [], {}
+    while fila:
+        s = fila.pop(0).lstrip("./")
         f = root / s
-        if f.exists(): js += f.read_text(encoding="utf-8") + "\n"
-    arr = js_arrays(js)
+        if s in vistos or not f.exists(): continue
+        vistos.append(s)
+        src = f.read_text(encoding="utf-8")
+        base = Path(s).parent
+        fila += [str(base / m) for m in re.findall(r"(?:import\(|from)\s*['\"]\./([^'\"]+)['\"]", src)]
+        for nome, vals in js_arrays(src).items():
+            # a mesma lista definida em mais de um arquivo precisa ser idêntica
+            if nome in arr and arr[nome] != vals: arr[nome] = ["<<listas diferentes em %s>>" % s]
+            else: arr.setdefault(nome, vals)
     return {
         "title": norm(p.title),
         "texts": p.texts,
