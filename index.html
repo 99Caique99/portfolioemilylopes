@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Emily Lopes | Fotografia & Social Media</title>
 <meta name="description" content="Eternizando momentos únicos e construindo presenças digitais autênticas com uma estética visual que transcende.">
-<meta name="theme-color" content="#141210">
+<meta name="theme-color" content="#0B0A09">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Emily Lopes | Fotografia & Social Media">
@@ -16,15 +16,15 @@
 <meta name="twitter:title" content="Emily Lopes | Fotografia & Social Media">
 <meta name="twitter:description" content="Eternizando momentos únicos e construindo presenças digitais autênticas com uma estética visual que transcende.">
 <meta name="twitter:image" content="https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23B5381F'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0A09'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FF5A36'/%3E%3C/svg%3E">
 
 <!-- Antes de qualquer pintura: marca JS, motion e primeira visita (preloader) -->
 <script>
 (function(d){var h=d.documentElement,r=matchMedia('(prefers-reduced-motion: reduce)').matches,v=0;
-h.classList.add('js');if(r)h.classList.add('reduzido');
+h.classList.add('js');h.classList.add(r?'reduzido':'motion');
 try{v=sessionStorage.getItem('el-visitou');sessionStorage.setItem('el-visitou','1')}catch(e){}
 if(!r&&!v)h.classList.add('com-preloader');
-setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(document);
+setTimeout(function(){if(!window.gsap){h.classList.add('sem-gsap');h.classList.remove('motion')}},4000)})(document);
 </script>
 
 <link rel="preconnect" href="https://i.ibb.co">
@@ -53,9 +53,9 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
   <div class="preloader__cortina preloader__cortina--sup"></div>
   <div class="preloader__cortina preloader__cortina--inf"></div>
   <div class="preloader__miolo">
-    <span class="preloader__marca">EL — ROLO 01</span>
+    <span class="preloader__nome">Emily Lopes</span>
+    <span class="preloader__mira"><i></i><i></i><i></i><i></i></span>
     <span class="preloader__contador">000</span>
-    <span class="preloader__filme"><span class="preloader__filme-faixa"></span></span>
   </div>
 </div>
 
@@ -80,7 +80,6 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
     <li><a href="#secao-portfolio" class="menu__link" data-miniatura="https://i.ibb.co/1fBHXtb7/Fotoensaio1.jpg"><span class="menu__num" aria-hidden="true">03</span><span class="menu__texto">Portfólio</span></a></li>
     <li><a href="#secao-contato" class="menu__link" data-miniatura="https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg"><span class="menu__num" aria-hidden="true">04</span><span class="menu__texto">Contato</span></a></li>
   </ol>
-  <p class="menu__rodape ornamento" aria-hidden="true"><span>FR. 00—04</span><span>ISO 400</span></p>
 </nav>
 
 <div class="contador-frames" aria-hidden="true"><span>FR.</span><span class="contador-frames__num"><span>00</span></span><span class="contador-frames__barra"><i></i></span><span>05</span></div>
@@ -96,12 +95,7 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
       width="1080" height="1440" fetchpriority="high">
   </div>
   <div class="hero__veu" aria-hidden="true"></div>
-  <div class="hero__marcas ornamento" aria-hidden="true">
-    <span class="registro registro--se"></span><span class="registro registro--sd"></span>
-    <span class="registro registro--ie"></span><span class="registro registro--id"></span>
-    <span class="legenda-tecnica hero__fr">FR. 00 — RETRATO</span>
-    <span class="legenda-tecnica hero__iso">ISO 400 · f/1.8 · 1/125</span>
-  </div>
+  <div class="hero__mira ornamento" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="hero__mira-ponto"></span></div>
 
   <div class="hero__conteudo">
     <p class="hero__tag">Fotografia & Social Media</p>
@@ -118,12 +112,12 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
 </section>
 
 <!-- ============ LETREIRO ============ -->
-<div class="letreiro" data-tema="claro" aria-hidden="true">
+<div class="letreiro" data-tema="escuro" aria-hidden="true">
   <div class="letreiro__trilho" id="letreiro-animado"></div>
 </div>
 
 <!-- ============ SOBRE ============ -->
-<section id="secao-sobre" class="sobre" data-tema="claro">
+<section id="secao-sobre" class="sobre" data-tema="escuro">
   <div class="sobre__grade">
 
     <div class="sobre__foto-col">
@@ -137,7 +131,6 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
             <span class="nome-na-foto">Emily Lopes</span>
           </div>
         </div>
-        <span class="legenda-tecnica sobre__fr" aria-hidden="true">FR. 01 — AUTORRETRATO · REVELAÇÃO C-41</span>
         <div class="selo selo--a">
           <span class="selo__numero">4 Anos</span>
           <span class="selo__texto">Experiência em Fotografia</span>
@@ -246,7 +239,6 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
       <div class="obras__cabecalho">
         <h3 class="titulo-obras">Obras de <em>Social Media</em></h3>
         <p class="texto-apoio">Confira alguns Reels, designs de feed e cases criados para impulsionar marcas e gerar conexões.</p>
-        <span class="legenda-tecnica obras__dica" aria-hidden="true">FR. 02—05 · ARRASTE →</span>
       </div>
 
       <article class="obra" aria-labelledby="obra-nome-1">
@@ -261,7 +253,6 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
           <button class="carrossel__botao carrossel__botao--prox" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
         <div class="obra__legenda">
-          <span class="legenda-tecnica" aria-hidden="true">FR. 02</span>
           <p class="rotulo-midia">Carrossel (Post)</p>
           <p class="nome-projeto-midia" id="obra-nome-1">Espaço Harmonia</p>
         </div>
@@ -273,7 +264,6 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
           <button class="video__alternar" type="button" aria-label="Pausar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect class="icone-pausa" x="7" y="5" width="3" height="14"/><rect class="icone-pausa" x="14" y="5" width="3" height="14"/><path class="icone-play" d="M8 5l11 7-11 7z"/></svg></button>
         </div>
         <div class="obra__legenda">
-          <span class="legenda-tecnica" aria-hidden="true">FR. 03</span>
           <p class="rotulo-midia">Vídeo / Reels</p>
           <p class="nome-projeto-midia" id="obra-nome-2">Bastidores & Moda</p>
         </div>
@@ -291,7 +281,6 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
           <button class="carrossel__botao carrossel__botao--prox" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
         <div class="obra__legenda">
-          <span class="legenda-tecnica" aria-hidden="true">FR. 04</span>
           <p class="rotulo-midia">Carrossel (Post)</p>
           <p class="nome-projeto-midia" id="obra-nome-3">Fotografia de Produto</p>
         </div>
@@ -311,7 +300,6 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
           <button class="carrossel__botao carrossel__botao--prox" type="button" aria-label="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
         <div class="obra__legenda">
-          <span class="legenda-tecnica" aria-hidden="true">FR. 05</span>
           <p class="rotulo-midia">Carrossel (Post)</p>
           <p class="nome-projeto-midia" id="obra-nome-4">Fotografia Cosméticos</p>
         </div>
@@ -321,7 +309,7 @@ setTimeout(function(){if(!window.gsap)h.classList.add('sem-gsap')},4000)})(docum
 </section>
 
 <!-- ============ PORTFÓLIO ============ -->
-<section id="secao-portfolio" class="portfolio" data-tema="claro">
+<section id="secao-portfolio" class="portfolio" data-tema="escuro">
   <div class="portfolio__cabecalho">
     <p class="rotulo"><span class="rotulo__ponto" aria-hidden="true"></span>Trabalhos</p>
     <h2 class="titulo-secao">Meu<br><em>Portfólio</em></h2>

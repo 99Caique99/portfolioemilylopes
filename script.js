@@ -11,7 +11,7 @@ const mqFino = matchMedia('(hover:hover) and (pointer:fine)');
 const mqDesk = matchMedia('(min-width:1024px)');
 const G = window.gsap, ST = window.ScrollTrigger, Split = window.SplitText;
 const comMotion = !!(G && ST) && !reduzido;
-if (!G) h.classList.add('sem-gsap');
+if (!G) { h.classList.add('sem-gsap'); h.classList.remove('motion'); }
 let lenis = null;
 
 /* Divide um texto em letras mascaradas, preservando a leitura (aria-label) */
@@ -93,21 +93,21 @@ function introHero() {
 function preloader() {
   const pre = $('.preloader');
   if (!h.classList.contains('com-preloader') || !G) { pre.remove(); h.classList.remove('com-preloader'); introHero(); return; }
-  const cont = $('.preloader__contador', pre), faixa = $('.preloader__filme-faixa', pre);
+  const cont = $('.preloader__contador', pre);
   const img = $('.hero__img');
-  const t0 = performance.now(), MIN = 900, MAX = 1200;
+  const t0 = performance.now(), MIN = 1000, MAX = 1300;
   let pronto = img.complete;
   if (!pronto) img.addEventListener('load', () => (pronto = true), { once: true });
   const tick = (t) => {
     const dt = t - t0;
     const alvo = pronto || dt > MAX ? Math.min(1, dt / MIN) : Math.min(.9, dt / MAX);
-    const v = Math.round(alvo * 100);
+    const v = Math.round(alvo * 100), e = 1 - Math.pow(1 - alvo, 3);
     cont.textContent = String(v).padStart(3, '0');
-    faixa.style.setProperty('--p', v + '%');
+    pre.style.setProperty('--p', e.toFixed(3));
+    pre.style.setProperty('--desfoque', (18 * (1 - e)).toFixed(2) + 'px'); // o nome entra em foco
     if (v < 100) return requestAnimationFrame(tick);
-    pre.classList.add('saindo');
-    setTimeout(introHero, 150);
-    setTimeout(() => { pre.remove(); h.classList.remove('com-preloader'); }, 750);
+    setTimeout(() => { pre.classList.add('saindo'); setTimeout(introHero, 120); }, 180);
+    setTimeout(() => { pre.remove(); h.classList.remove('com-preloader'); }, 1100);
   };
   requestAnimationFrame(tick);
 }
@@ -488,22 +488,90 @@ const abertura = (v) => lams.forEach((p) => p.setAttribute('transform', `rotate(
 abertura(reduzido || !G ? .7 : 0);
 
 /* =========================================================================
-   Camada de motion (GSAP)
+   Camada de motion (GSAP) — "Foco"
    ========================================================================= */
+const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+
 function scrubHero() {
-  const hero = $('.hero');
-  G.to('.hero__img', { yPercent: 14, scale: 1.12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  G.to(nomeEmily, { xPercent: -28, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  G.to(nomeLopes, { xPercent: 28, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  G.to('.hero__conteudo > :not(.hero__nome), .hero__rolagem', { opacity: 0, y: -40, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: '70% top', scrub: true } });
+  const hero = $('.hero'), st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+  // ao sair, a foto recua para um quadro e perde o foco
+  G.fromTo('.hero__midia', { clipPath: 'inset(0% 0% 0% 0% round 0px)', filter: 'blur(0px)', scale: 1 }, { clipPath: 'inset(9% 7% 9% 7% round 18px)', filter: 'blur(10px)', scale: .96, ease: 'none',
+    scrollTrigger: { ...st, onLeaveBack: () => G.set('.hero__midia', { filter: 'none' }) } });
+  G.to(nomeEmily, { xPercent: -30, ease: 'none', scrollTrigger: st });
+  G.to(nomeLopes, { xPercent: 30, ease: 'none', scrollTrigger: st });
+  G.to('.hero__mira', { scale: 1.6, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: '40% top', scrub: true } });
+  G.to('.hero__conteudo > :not(.hero__nome), .hero__rolagem', { opacity: 0, y: -40, ease: 'none', scrollTrigger: { trigger: hero, start: '15% top', end: '60% top', scrub: true } });
 }
 
-function motion() {
+/* Puxar foco: a imagem entra desfocada e fica nítida (sem filtro no repouso) */
+function puxarFoco(el, { inicio = 'top bottom', fim = 'top 55%', blur = 16, escala = 1.12, gatilho } = {}) {
+  G.fromTo(el, { filter: `blur(${blur}px)`, scale: escala }, { filter: 'blur(0px)', scale: 1, ease: 'none',
+    scrollTrigger: { trigger: gatilho || el, start: inicio, end: fim, scrub: true,
+      onLeave: () => (el.style.filter = 'none'), onEnterBack: () => {} } });
+}
+
+/* Palavras que acendem conforme o scroll */
+function palavrasScroll(el) {
+  const txt = el.textContent;
+  el.textContent = '';
+  const ps = txt.split(/(\s+)/).map((w) => {
+    if (/^\s+$/.test(w)) { el.append(w); return null; }
+    const sp = d.createElement('span'); sp.className = 'palavra-scroll'; sp.textContent = w; el.append(sp); return sp;
+  }).filter(Boolean);
+  ST.create({ trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true, onUpdate: (s) => {
+    const n = ps.length, p = s.progress * (n + 4);
+    ps.forEach((sp, i) => sp.style.setProperty('--o', limitar(p - i, 0, 1).toFixed(2)));
+  } });
+  ps.forEach((sp) => sp.style.setProperty('--o', 0));
+}
+
+/* Portfólio no desktop: película arrastável com foco no centro */
+function pelicula() {
+  const secao = $('#secao-portfolio'), lista = $('.fotos', secao), itens = $$('.foto', secao);
+  const janela = d.createElement('div'); janela.className = 'pelicula-janela';
+  lista.before(janela); janela.append(lista); secao.classList.add('pelicula');
+  let x = 0, alvo = 0, arraste = null, moveu = false, vel = 0, deriva = 0, min = 0;
+  const medir = () => { min = Math.min(0, innerWidth - lista.scrollWidth); alvo = limitar(alvo, min, 0); };
+  medir();
+  const pos = () => limitar(alvo + deriva, min, 0);
+  const skew = G.quickTo($$('.foto__moldura', secao), 'skewX', { duration: .5, ease: 'power3' });
+  const passo = () => {
+    const anterior = x;
+    x += (pos() - x) * .085;
+    vel = x - anterior;
+    lista.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    skew(limitar(vel * -.35, -8, 8));
+    // desfoque só em movimento, proporcional à distância do centro: em repouso, tudo nítido
+    const cx = innerWidth / 2, forca = Math.min(1, Math.abs(vel) / 18);
+    itens.forEach((it) => {
+      const r = it.getBoundingClientRect(), dist = Math.abs(r.left + r.width / 2 - cx) / innerWidth;
+      const b = forca * dist * 14;
+      it.style.filter = b > .3 ? `blur(${b.toFixed(1)}px)` : '';
+    });
+  };
+  ST.create({ trigger: secao, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? G.ticker.add(passo) : G.ticker.remove(passo)) });
+  // o scroll vertical também faz a película derivar
+  ST.create({ trigger: janela, start: 'top bottom', end: 'bottom top', scrub: true, onUpdate: (s) => (deriva = -s.progress * innerWidth * .35) });
+  lista.addEventListener('pointerdown', (e) => { if (e.button > 0) return; arraste = { x: e.clientX, a: alvo }; moveu = false; lista.setPointerCapture(e.pointerId); lista.classList.add('arrastando'); });
+  lista.addEventListener('pointermove', (e) => { if (!arraste) return; const dx = e.clientX - arraste.x; if (Math.abs(dx) > 6) moveu = true; alvo = limitar(arraste.a + dx * 1.4, min - deriva, -deriva); });
+  const soltar = () => { if (!arraste) return; arraste = null; lista.classList.remove('arrastando'); alvo = limitar(alvo + vel * 12, min - deriva, -deriva); };
+  lista.addEventListener('pointerup', soltar); lista.addEventListener('pointercancel', soltar);
+  lista.addEventListener('click', (e) => { if (moveu) { e.preventDefault(); e.stopPropagation(); moveu = false; } }, true);
+  janela.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); alvo = limitar(alvo - e.deltaX, min - deriva, -deriva); } }, { passive: false });
+  lista.addEventListener('focusin', (e) => { // teclado: item focado vai para o centro
+    const it = e.target.closest('.foto'); if (!it) return;
+    alvo = limitar(innerWidth / 2 - (it.offsetLeft + it.offsetWidth / 2) - deriva, min - deriva, -deriva);
+  });
+  addEventListener('resize', medir);
+  return () => { G.ticker.remove(passo); secao.classList.remove('pelicula'); janela.before(lista); janela.remove(); lista.style.transform = ''; itens.forEach((it) => (it.style.filter = '')); };
+}
+
+const pausa = () => new Promise((r) => setTimeout(r, 0)); // divide a montagem em tarefas curtas
+async function motion() {
   G.registerPlugin(ST);
   Split && G.registerPlugin(Split);
   G.defaults({ ease: 'expo.out', duration: .8 });
 
-  // Lenis integrado ao ticker do GSAP (rolagem nativa no toque)
   if (window.Lenis) {
     lenis = new window.Lenis({ lerp: .1, syncTouch: false, smoothWheel: true });
     lenis.on('scroll', ST.update);
@@ -512,32 +580,28 @@ function motion() {
     h.classList.add('lenis');
   }
 
-  // Letreiro: velocidade e direção ligadas ao scroll
+  // Letreiro: velocidade, direção e inclinação ligadas ao scroll
   const grupoL = $('.letreiro__grupo');
   let largura = grupoL.offsetWidth, x = 0, dir = -1, extra = 0;
   addEventListener('resize', () => (largura = grupoL.offsetWidth));
   const moverLetreiro = (_, dtMs) => {
     const dt = Math.min(dtMs, 50) / 1000;
     extra *= .92;
-    x += (dir * 60 + dir * extra) * dt;
+    x += (dir * 70 + dir * extra) * dt;
     if (x <= -largura) x += largura; if (x > 0) x -= largura;
-    trilho.style.transform = `translate3d(${x}px,0,0)`;
+    trilho.style.transform = `translate3d(${x}px,0,0) skewX(${(-dir * extra / 90).toFixed(2)}deg)`;
   };
   ST.create({ trigger: '.letreiro', start: 'top bottom', end: 'bottom top',
     onToggle: (s) => (s.isActive ? G.ticker.add(moverLetreiro) : G.ticker.remove(moverLetreiro)) });
-  ST.create({ onUpdate: (s) => {
-    const v = s.getVelocity();
-    dir = s.direction === 1 ? -1 : 1;
-    extra = Math.min(Math.abs(v) / 4, 900);
-  } });
+  ST.create({ onUpdate: (s) => { dir = s.direction === 1 ? -1 : 1; extra = Math.min(Math.abs(s.getVelocity()) / 4, 900); } });
 
-  // Utilitários de revelação. O SplitText só divide o texto quando ele se aproxima
-  // da tela: o trabalho de layout fica espalhado e não pesa no carregamento.
+  await pausa();
+  // Revelações (SplitText só divide quando o texto se aproxima da tela)
   const tardio = (el, f) => ST.create({ trigger: el, start: 'top bottom+=400', once: true, onEnter: f });
-  const linhas = (sel, opts = {}) => $$(sel).forEach((el) => {
+  const titulos = (sel) => $$(sel).forEach((el) => {
     if (!Split) return G.from(el, { opacity: 0, y: 30, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
-    tardio(el, () => Split.create(el, { type: 'lines', mask: 'lines', linesClass: 'linha', aria: 'none', autoSplit: true,
-      onSplit: (s) => G.from(s.lines, { yPercent: 105, duration: 1.2, stagger: .1, ...opts,
+    tardio(el, () => Split.create(el, { type: 'words,chars', mask: 'chars', aria: 'auto', autoSplit: true,
+      onSplit: (s) => G.from(s.chars, { yPercent: 115, rotate: 6, duration: 1.2, stagger: .035,
         scrollTrigger: { trigger: el, start: 'top 86%', once: true } }) }));
   });
   const linhasFade = (sel) => $$(sel).forEach((el) => {
@@ -548,121 +612,106 @@ function motion() {
   });
   const surgir = (sel, v = {}) => $$(sel).forEach((el) => G.from(el, { opacity: 0, y: 30, ...v, scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
 
-  // Sobre
-  linhas('.sobre__titulo, .social .titulo-secao, .portfolio .titulo-secao, .titulo-obras, .servico__nome');
-  linhasFade('.sobre__paragrafo, .texto-apoio, .citacao__texto');
-  surgir('.rotulo, .estatisticas, .chamada-contato, .contato__dados, .obra__legenda, .foto__info, .area-direitos-rodape, .menu-rodape');
-  const imgSobre = $('.sobre__img');
-  G.fromTo(imgSobre, { filter: 'invert(1) grayscale(.3) contrast(.9)', opacity: .35 }, { filter: 'invert(0) grayscale(0) contrast(1)', opacity: 1, ease: 'none',
-    scrollTrigger: { trigger: '.sobre__moldura', start: 'top 92%', end: 'top 32%', scrub: true,
-      onLeave: () => (imgSobre.style.filter = 'none') } });
-  G.fromTo('.sobre__moldura', { clipPath: 'inset(12% 8% 12% 8%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
-    scrollTrigger: { trigger: '.sobre__moldura', start: 'top 95%', end: 'top 40%', scrub: true } });
-  G.to('.selo--a', { yPercent: -60, rotate: -9, ease: 'none', scrollTrigger: { trigger: '.sobre__foto', start: 'top bottom', end: 'bottom top', scrub: true } });
-  G.to('.selo--b', { yPercent: -140, rotate: 7, ease: 'none', scrollTrigger: { trigger: '.sobre__foto', start: 'top bottom', end: 'bottom top', scrub: true } });
-  G.from('.citacao__aspa', { yPercent: 60, opacity: 0, duration: 1.2, scrollTrigger: { trigger: '.citacao', start: 'top 85%', once: true } });
+  titulos('.sobre__titulo, .social .titulo-secao, .portfolio .titulo-secao, .titulo-obras');
+  linhasFade('.sobre__paragrafo:not(:first-of-type), .texto-apoio, .servico__nome');
+  palavrasScroll($('.sobre__paragrafo'));
+  palavrasScroll($('.citacao__texto'));
+  surgir('.rotulo, .estatisticas, .chamada-contato, .contato__dados, .obra__legenda, .area-direitos-rodape, .menu-rodape');
 
-  // Social: serviços entram linha a linha
+  await pausa();
+  // Sobre: revelação química + foco
+  const imgSobre = $('.sobre__img');
+  G.fromTo(imgSobre, { filter: 'invert(1) blur(14px) grayscale(.4)', opacity: .4, scale: 1.15 }, { filter: 'invert(0) blur(0px) grayscale(0)', opacity: 1, scale: 1, ease: 'none',
+    scrollTrigger: { trigger: '.sobre__moldura', start: 'top 95%', end: 'top 30%', scrub: true, onLeave: () => (imgSobre.style.filter = 'none') } });
+  G.fromTo('.sobre__moldura', { clipPath: 'inset(14% 10% 14% 10% round 6px)' }, { clipPath: 'inset(0% 0% 0% 0% round 6px)', ease: 'none',
+    scrollTrigger: { trigger: '.sobre__moldura', start: 'top 95%', end: 'top 40%', scrub: true } });
+  G.to('.selo--a', { yPercent: -80, rotate: -10, ease: 'none', scrollTrigger: { trigger: '.sobre__foto', start: 'top bottom', end: 'bottom top', scrub: true } });
+  G.to('.selo--b', { yPercent: -160, rotate: 8, ease: 'none', scrollTrigger: { trigger: '.sobre__foto', start: 'top bottom', end: 'bottom top', scrub: true } });
+  G.from('.citacao__aspa', { yPercent: 70, opacity: 0, duration: 1.2, scrollTrigger: { trigger: '.citacao', start: 'top 85%', once: true } });
+
   G.from('.servico', { opacity: 0, y: 24, stagger: .1, scrollTrigger: { trigger: '.servicos', start: 'top 85%', once: true } });
 
-  // Galeria: faixa horizontal fixada no desktop
+  await pausa();
   const mm = G.matchMedia();
+  // Galeria social: faixa fixada no desktop, com inclinação e desfoque por velocidade
   mm.add('(min-width:1024px)', () => {
-    const obras = $('.obras'), tr = $('.obras__trilho');
+    const obras = $('.obras'), tr = $('.obras__trilho'), midias = $$('.obra__midia');
     obras.classList.add('obras--fixada');
     const dist = () => Math.max(0, tr.scrollWidth - innerWidth);
     const anim = G.to(tr, { x: () => -dist(), ease: 'none',
       scrollTrigger: { trigger: obras, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
     const st = anim.scrollTrigger;
-    const aoFoco = (e) => { // teclado: leva o item focado para a área visível
+    const aoFoco = (e) => {
       const item = e.target.closest('.obra'); if (!item) return;
-      const p = Math.min(1, Math.max(0, (item.offsetLeft - innerWidth * .3) / dist()));
+      const p = limitar((item.offsetLeft - innerWidth * .3) / dist(), 0, 1);
       const y = st.start + p * (st.end - st.start);
       lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y);
     };
     tr.addEventListener('focusin', aoFoco);
-    // inclinação pela velocidade do scroll horizontal
-    const inclinar = G.quickTo('.obra__midia', 'skewX', { duration: .5, ease: 'power3' });
-    const stVel = ST.create({ trigger: obras, start: 'top top', end: () => '+=' + dist(), onUpdate: (s) => inclinar(G.utils.clamp(-7, 7, s.getVelocity() / -300)), onLeave: () => inclinar(0), onLeaveBack: () => inclinar(0) });
-    return () => { obras.classList.remove('obras--fixada'); tr.removeEventListener('focusin', aoFoco); stVel.kill(); };
+    const inclinar = G.quickTo(midias, 'skewX', { duration: .5, ease: 'power3' });
+    const stVel = ST.create({ trigger: obras, start: 'top top', end: () => '+=' + dist(),
+      onUpdate: (s) => { const v = s.getVelocity(); inclinar(limitar(v / -300, -7, 7)); const b = Math.min(6, Math.abs(v) / 400); midias.forEach((m) => (m.style.filter = b > .4 ? `blur(${b.toFixed(1)}px)` : '')); },
+      onLeave: () => { inclinar(0); midias.forEach((m) => (m.style.filter = '')); }, onLeaveBack: () => { inclinar(0); midias.forEach((m) => (m.style.filter = '')); } });
+    // quando a rolagem para, o foco volta
+    let parada; const nitido = () => { clearTimeout(parada); parada = setTimeout(() => { inclinar(0); midias.forEach((m) => (m.style.filter = '')); }, 140); };
+    ST.addEventListener('scrollEnd', nitido);
+    return () => { obras.classList.remove('obras--fixada'); tr.removeEventListener('focusin', aoFoco); stVel.kill(); ST.removeEventListener('scrollEnd', nitido); };
   });
   mm.add('(max-width:1023px)', () => {
-    G.from('.obra', { opacity: 0, x: 60, stagger: .1, duration: 1.2, scrollTrigger: { trigger: '.obras', start: 'top 80%', once: true } });
+    $$('.obra__midia').forEach((m) => puxarFoco(m, { gatilho: '.obras__trilho', inicio: 'top bottom', fim: 'top 45%', blur: 12, escala: 1.06 }));
   });
 
-  // Portfólio: reveal de baixo para cima + de-zoom; parallax por coluna no desktop
-  $$('.foto').forEach((f) => {
-    const mold = $('.foto__moldura', f), img = $('img', mold);
-    const tl = G.timeline({ scrollTrigger: { trigger: f, start: 'top 88%', once: true } });
-    tl.fromTo(mold, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut' })
-      .fromTo(img, { scale: 1.2 }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 0.1);
+  await pausa();
+  // Portfólio
+  mm.add('(min-width:1024px)', () => {
+    const desfazer = pelicula();
+    $$('.foto__moldura').forEach((m, k) => G.fromTo(m, { clipPath: 'inset(100% 0% 0% 0% round 8px)' }, { clipPath: 'inset(0% 0% 0% 0% round 8px)', duration: 1.4, ease: 'expo.inOut', delay: k * .08,
+      scrollTrigger: { trigger: '.pelicula-janela', start: 'top 80%', once: true } }));
+    $$('.foto__moldura img').forEach((img, k) => G.fromTo(img, { scale: 1.2, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(0px)', duration: 1.8, delay: k * .08 + .2, clearProps: 'filter',
+      scrollTrigger: { trigger: '.pelicula-janela', start: 'top 80%', once: true } }));
+    return desfazer;
   });
+  mm.add('(max-width:1023px)', () => {
+    const fotos = $$('.foto');
+    fotos.forEach((f, k) => {
+      const mold = $('.foto__moldura', f), img = $('img', mold);
+      G.timeline({ scrollTrigger: { trigger: f, start: 'top 70%', once: true } })
+        .fromTo(mold, { clipPath: 'inset(100% 0% 0% 0% round 8px)' }, { clipPath: 'inset(0% 0% 0% 0% round 8px)', duration: 1.2, ease: 'expo.inOut' })
+        .fromTo(img, { scale: 1.2, filter: 'blur(12px)' }, { scale: 1, filter: 'blur(0px)', duration: 1.6, ease: 'expo.out', clearProps: 'filter' }, .1);
+      // a foto de baixo recua e sai de foco quando a próxima a cobre
+      const prox = fotos[k + 1];
+      if (prox) G.to(f.children, { scale: .9, opacity: .25, filter: 'blur(6px)', ease: 'none',
+        scrollTrigger: { trigger: prox, start: 'top bottom', end: 'top top', scrub: true } });
+    });
+  });
+
+  await pausa();
+  // Hero: parallax do mouse
   mm.add('(min-width:1024px) and (pointer:fine)', () => {
     const mx = G.quickTo('.hero__midia', 'x', { duration: 1.2, ease: 'power3' }), my = G.quickTo('.hero__midia', 'y', { duration: 1.2, ease: 'power3' });
+    const mira = G.quickTo('.hero__mira', 'x', { duration: 1.6, ease: 'power3' }), miraY = G.quickTo('.hero__mira', 'y', { duration: 1.6, ease: 'power3' });
     const hero = $('.hero');
-    const mover = (e) => { mx((e.clientX / innerWidth - .5) * -24); my((e.clientY / innerHeight - .5) * -16); };
+    const mover = (e) => { const px = e.clientX / innerWidth - .5, py = e.clientY / innerHeight - .5; mx(px * -24); my(py * -16); mira(px * 60); miraY(py * 40); };
     hero.addEventListener('pointermove', mover);
-    const escala = G.quickTo('.foto__moldura', 'skewY', { duration: .6, ease: 'power3' });
-    const stVel = ST.create({ trigger: '.fotos', start: 'top bottom', end: 'bottom top', onUpdate: (s) => escala(G.utils.clamp(-3, 3, s.getVelocity() / 900)), onLeave: () => escala(0), onLeaveBack: () => escala(0) });
-    return () => { hero.removeEventListener('pointermove', mover); stVel.kill(); };
-  });
-  mm.add('(min-width:768px)', () => {
-    const vel = [-6, 14, -10, 10, -4, 18];
-    $$('.foto').forEach((f, k) => G.to(f, { yPercent: -vel[k], ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    return () => hero.removeEventListener('pointermove', mover);
   });
 
+  await pausa();
   // Contato: letras ligadas ao scroll + íris abrindo
   const titulo = $('.contato__titulo');
-  if (Split) {
-    Split.create(titulo, { type: 'words,chars', mask: 'chars', aria: 'auto', autoSplit: true,
-      onSplit: (s) => G.from(s.chars, { yPercent: 110, stagger: .06, ease: 'none',
-        scrollTrigger: { trigger: titulo, start: 'top 95%', end: 'bottom 72%', scrub: true } }) });
-  }
+  if (Split) Split.create(titulo, { type: 'words,chars', mask: 'chars', aria: 'auto', autoSplit: true,
+    onSplit: (s) => G.from(s.chars, { yPercent: 115, rotate: 8, stagger: .06, ease: 'none',
+      scrollTrigger: { trigger: titulo, start: 'top 95%', end: 'bottom 70%', scrub: true } }) });
   const ab = { v: 0 };
-  G.to(ab, { v: 1, ease: 'none', onUpdate: () => abertura(ab.v),
-    scrollTrigger: { trigger: '.contato', start: 'top 85%', end: 'center center', scrub: true } });
-  G.to('.iris', { rotate: 40, ease: 'none', scrollTrigger: { trigger: '.contato', start: 'top bottom', end: 'bottom top', scrub: true } });
+  G.to(ab, { v: 1, ease: 'none', onUpdate: () => abertura(ab.v), scrollTrigger: { trigger: '.contato', start: 'top 85%', end: 'center center', scrub: true } });
+  G.to('.iris', { rotate: 50, ease: 'none', scrollTrigger: { trigger: '.contato', start: 'top bottom', end: 'bottom top', scrub: true } });
   surgir('.contato__apoio, .botao-contato', { stagger: .1 });
 
-  // Rodapé: nome gigante sobe letra a letra
-  G.from('.titulo-rodape .letra', { yPercent: 130, stagger: .06, duration: 1.2,
-    scrollTrigger: { trigger: '.rodape', start: 'top 85%', once: true } });
+  G.from('.titulo-rodape .letra', { yPercent: 130, stagger: .06, duration: 1.2, scrollTrigger: { trigger: '.rodape', start: 'top 85%', once: true } });
 
-  h.classList.add('cor-dinamica');
-  // (criada depois dos pins para herdar o espaçamento) Paleta interpolada claro ↔ escuro (fundo e texto juntos)
-  const paletas = {
-    claro: { '--d-fundo': '#EFEBE4', '--d-texto': '#141210', '--d-suave': '#5E584F', '--d-acento': '#B5381F', '--d-linha': 'rgba(20,18,16,0.16)' },
-    escuro: { '--d-fundo': '#141210', '--d-texto': '#EFEBE4', '--d-suave': '#A8A196', '--d-acento': '#E0623F', '--d-linha': 'rgba(239,235,228,0.16)' }
-  };
-  const blocos = [$('#inicio'), $('.letreiro'), $('#secao-sobre'), $('#secao-social-media'), $('#secao-portfolio'), $('#secao-contato'), $('.rodape')];
-  // Um único cálculo por frame: a última fronteira já cruzada define a paleta
-  const fronteiras = [];
-  let ultimaPaleta = '';
-  blocos.forEach((b, k) => {
-    if (!k || blocos[k - 1].dataset.tema === b.dataset.tema) return;
-    const borda = k === 1 || k === blocos.length - 1;
-    const f = { de: paletas[blocos[k - 1].dataset.tema], para: paletas[b.dataset.tema], p: 0 };
-    f.mix = Object.fromEntries(Object.keys(f.de).map((c) => [c, G.utils.interpolate(f.de[c], f.para[c])]));
-    f.st = ST.create({ trigger: b, start: borda ? 'top 92%' : 'top 62%', end: borda ? 'top 58%' : 'top 30%',
-      onUpdate: (s) => { f.p = s.progress; aplicarPaleta(); }, onRefresh: (s) => { f.p = s.progress; aplicarPaleta(); } });
-    fronteiras.push(f);
-  });
-  function aplicarPaleta() {
-    let atual = null;
-    for (const f of fronteiras) if (f.p > 0) atual = f;
-    const vals = atual ? Object.fromEntries(Object.entries(atual.mix).map(([c, fn]) => [c, fn(atual.p)])) : paletas.escuro;
-    const chave = Object.values(vals).join();
-    if (chave === ultimaPaleta) return;
-    ultimaPaleta = chave;
-    for (const c in vals) body.style.setProperty(c, vals[c]);
-  }
-  aplicarPaleta();
+  ST.create({ onUpdate: () => aoRolar(scrollY) });
 
-  // Header e tema por scroll
-  ST.create({ onUpdate: () => { aoRolar(scrollY); temaHeader(); } });
-
-  // Recalcula quando fontes e imagens assentarem
-  // (triggers criados antes do pin são reordenados pela posição na página)
+  await pausa();
   const reordenar = () => { ST.sort(); ST.refresh(); };
   reordenar();
   d.fonts && d.fonts.ready.then(reordenar);
@@ -680,20 +729,20 @@ function motionReduzido() {
   alvos.forEach((el) => io.observe(el));
 }
 
-/* ---------------- Cursor customizado + botões magnéticos (ponteiro fino) ---------------- */
+/* ---------------- Cursor-mira + botões magnéticos (ponteiro fino) ---------------- */
 function ponteiro() {
   if (!mqFino.matches || reduzido || !G) return;
   const c = d.createElement('div');
   c.className = 'cursor'; c.setAttribute('aria-hidden', 'true');
-  c.innerHTML = '<span class="cursor__circulo"><span>Ver</span></span>';
+  c.innerHTML = '<span class="cursor__mira"><i></i><i></i><i></i><i></i></span><span class="cursor__ponto"></span><span class="cursor__rotulo">Ver</span>';
   body.append(c); h.classList.add('cursor-ativo');
-  const qx = G.quickTo(c, 'x', { duration: .45, ease: 'power3' }), qy = G.quickTo(c, 'y', { duration: .45, ease: 'power3' });
+  const qx = G.quickTo(c, 'x', { duration: .35, ease: 'power3' }), qy = G.quickTo(c, 'y', { duration: .35, ease: 'power3' });
   addEventListener('pointermove', (e) => { qx(e.clientX); qy(e.clientY); c.classList.remove('oculto'); }, { passive: true });
   d.addEventListener('pointerleave', () => c.classList.add('oculto'));
   d.addEventListener('pointerover', (e) => {
-    const t = e.target;
-    c.classList.toggle('ver', !!t.closest('.foto__abrir'));
-    c.classList.toggle('link', !t.closest('.foto__abrir') && !!t.closest('a, button, .carrossel'));
+    const t = e.target, foto = !!t.closest('.foto__abrir');
+    c.classList.toggle('ver', foto);
+    c.classList.toggle('link', !foto && !!t.closest('a, button, .carrossel'));
   });
   $$('.botao-contato, .botao-pill, .voltar-topo').forEach((b) => {
     const mx = G.quickTo(b, 'x', { duration: .6, ease: 'power3' }), my = G.quickTo(b, 'y', { duration: .6, ease: 'power3' });
@@ -708,7 +757,7 @@ function ponteiro() {
 /* ---------------- Início ---------------- */
 // o motion é montado fora da tarefa crítica (não bloqueia a primeira pintura)
 const quandoOcioso = window.requestIdleCallback || ((f) => setTimeout(f, 1));
-if (comMotion) quandoOcioso(() => { motion(); temaHeader(); }, { timeout: 1200 });
+if (comMotion) quandoOcioso(motion, { timeout: 1200 });
 else {
   if (reduzido) motionReduzido();
   let pendente = false;
