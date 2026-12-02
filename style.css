@@ -698,6 +698,7 @@ html:not(.js) .servico__texto{opacity:1;padding-bottom:1.5rem}
 
   .social{padding-top:9rem}
   .social__topo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1.5rem;margin-bottom:8rem}
+  .social .titulo-secao{font-size:clamp(4.5rem,9vw,11rem)}
   .social__cabecalho{grid-column:1/6;position:sticky;top:calc(var(--altura-cab) + 2rem);align-self:start}
   .servicos{grid-column:7/13;margin:0}
   .servico__nome{font-size:clamp(2.4rem,3.6vw,3.8rem)}
