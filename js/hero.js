@@ -1,6 +1,6 @@
 /* Emily Lopes — "Câmara escura"
    Hero: preloader "rolo de filme", linhas de filme persistentes, entrada do
-   nome, frases com ScrambleText e scrub de saída. O WebGL (fluido + curvatura
+   nome, troca de frases em máscara e scroll de saída. O WebGL (fluido + curvatura
    de página) é carregado à parte, em js/fluido.js, e é opcional: se falhar,
    a <img> do hero continua lá. */
 import { gsap } from 'gsap';
@@ -14,30 +14,16 @@ const frases = ['Eternizando Momentos.','Construindo Marcas.','Capturando Emoç�
 const pad = (n) => String(n).padStart(2, '0');
 
 /* ---------- Linhas de filme ---------- */
-// Numeração de borda de película (35 mm): marcas e números de quadro, decorativos.
-function montarFita(fita, base) {
-  let html = '';
-  for (let i = 0; i < 18; i++) {
-    const n = base + i;
-    html += `<span class="filme__quadro"><b>${n}</b><i>▸</i><b>${n}A</b></span>`;
-  }
-  fita.innerHTML = html + html; // duas voltas para o laço sem emenda
-}
+// Duas linhas finas com perfuração; a perfuração corre com o scroll e o contador marca o progresso.
 const faixas = [...d.querySelectorAll('.filme__faixa')];
-const fitas = faixas.map((f) => $('.filme__fita', f));
-montarFita(fitas[0], 12); montarFita(fitas[1], 31);
 const contadorFilme = $('.filme__contador');
-
-let ultimoNum = -1, larguraFita = 0;
-const medirFita = () => (larguraFita = fitas[0].scrollWidth / 2);
+let ultimoNum = -1;
 function filmeNoScroll() {
   const max = h.scrollHeight - innerHeight;
   const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
   const n = Math.round(p * 100);
   if (n !== ultimoNum) { contadorFilme.textContent = n === 100 ? '100' : pad(n); ultimoNum = n; }
-  const x = -(scrollY * .35) % (larguraFita || 1);
-  fitas[0].style.transform = `translate3d(${x}px,0,0)`;
-  fitas[1].style.transform = `translate3d(${-larguraFita - x}px,0,0)`;
+  h.style.setProperty('--filme-x', (-(scrollY * .3) % 13).toFixed(1) + 'px');
 }
 
 /* ---------- Entrada do hero ---------- */
@@ -53,19 +39,20 @@ function dividirNome() {
 const extras = () => [$('.hero__tag'), $('.hero__digitacao'), $('.hero__botoes'), $('.hero__rolagem')];
 const sub = $('.hero__sub'); // sem opacidade na entrada: já pintado conta para o LCP
 
-function frasesScramble() {
+// Troca de frase: a atual sobe e sai da máscara, a próxima entra por baixo
+function frasesTroca() {
   const el = $('#elemento-digitacao');
   let i = 0;
+  el.textContent = frases[0];
   const proxima = () => {
     if (d.hidden) return gsap.delayedCall(1, proxima);
-    gsap.to(el, {
-      duration: 1.1, ease: 'none',
-      scrambleText: { text: frases[i], chars: 'abcdefghijklmnopqrstuvwxyzÉÇÃ&.', revealDelay: .25, speed: .55 },
-      onComplete: () => gsap.delayedCall(2.6, proxima),
-    });
     i = (i + 1) % frases.length;
+    gsap.timeline({ onComplete: () => gsap.delayedCall(2.8, proxima) })
+      .to(el, { yPercent: -105, duration: .55, ease: 'power3.in' })
+      .add(() => { el.textContent = frases[i]; })
+      .fromTo(el, { yPercent: 105 }, { yPercent: 0, duration: .9, ease: 'expo.out' });
   };
-  proxima();
+  gsap.delayedCall(2.8, proxima);
 }
 
 let fluido = null;
@@ -75,7 +62,7 @@ function entrada() {
   tl.fromTo(chars, { yPercent: 112 }, { yPercent: 0, duration: 1.4, ease: 'el-forte', stagger: .04 }, 0)
     .fromTo(extras(), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', stagger: .08, clearProps: 'transform' }, .55)
     .fromTo(sub, { y: 22 }, { y: 0, duration: 1.2, ease: 'expo.out', clearProps: 'transform' }, .6)
-    .add(frasesScramble, .7)
+    .add(frasesTroca, .7)
     .add(() => fluido && fluido.desenharLissajous(), .2)
     .add(scrubSaida); // só depois que a entrada termina (sem disputar as mesmas propriedades)
 }
@@ -110,7 +97,7 @@ function preloader(img) {
     estado.v += (alvo - estado.v) * .25;
     const n = Math.min(100, Math.round(estado.v * 100.4));
     cont.textContent = n === 100 ? '100' : pad(n);
-    fitas.forEach((f, k) => (f.style.transform = `translate3d(${(k ? 1 : -1) * estado.v * 160 - (k ? larguraFita : 0)}px,0,0)`));
+    h.style.setProperty('--filme-x', (estado.v * 60).toFixed(1) + 'px');
     if (n < 100) return;
     gsap.ticker.remove(tick);
     const ease = 'expo.inOut', dur = .95;
@@ -140,8 +127,6 @@ function carregarFluido(img) {
 function iniciar() {
   if (reduzido) return; // script.js cuida da versão sem movimento
   const img = $('.hero__img');
-  medirFita();
-  addEventListener('resize', medirFita);
   dividirNome();
   gsap.set(extras(), { autoAlpha: 0 });
   gsap.ticker.add(filmeNoScroll);

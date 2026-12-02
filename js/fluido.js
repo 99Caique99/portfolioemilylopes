@@ -110,7 +110,8 @@ void main(){
   vec2 uv = cobrir(vUv) - g * .035;        // a borda da tinta refrata um pouco
   vec3 c = texture2D(tMapa, uv).rgb;
   float l = dot(c, vec3(.2126, .7152, .0722));
-  vec3 pb = vec3(smoothstep(.16, .62, l));   // P&B de alto contraste
+  // monocromia quente (marrom → off-white), no tom da identidade
+  vec3 pb = mix(vec3(.18, .12, .09), vec3(.95, .93, .89), smoothstep(.12, .72, l));
   float k = smoothstep(.03, .5, m);
   vec3 cor = mix(c, pb, k);
   cor *= 1. - uCurva * .35 * (1. - vUv.y);   // sombra da dobra só durante o scroll
@@ -157,7 +158,7 @@ export async function iniciar({ img, midia, hero }) {
   const canvas = gl.canvas;
   canvas.className = 'gl';
   canvas.setAttribute('aria-hidden', 'true');
-  gl.clearColor(14 / 255, 13 / 255, 12 / 255, 1);
+  gl.clearColor(242 / 255, 237 / 255, 228 / 255, 1); // off-white do fundo
 
   /* --- formato das texturas do fluido --- */
   let tipo = gl.UNSIGNED_BYTE, interno = gl.RGBA, simples = true;

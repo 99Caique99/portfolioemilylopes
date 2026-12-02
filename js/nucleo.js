@@ -5,9 +5,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
 import { SplitText } from 'gsap/SplitText.js';
 import { CustomEase } from 'gsap/CustomEase.js';
-import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin.js';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, ScrambleTextPlugin);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 CustomEase.create('el-forte', 'M0,0 C0.7,0 0.1,1 1,1');
 Object.assign(window, { gsap, ScrollTrigger, SplitText, CustomEase, Lenis });
