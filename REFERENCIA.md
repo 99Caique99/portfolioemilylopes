@@ -97,3 +97,6 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 - Correção da animação do book (desktop): cada folha ganha profundidade própria (translateZ de 1px por folha) para não haver páginas coplanares piscando/atravessando na GPU; a opacidade da entrada saiu do elemento 3D (opacity < 1 achata o preserve-3d) e foi para o palco; hover do canto só em dispositivos com hover.
 - Fluidez: fundos em parallax agora são absolutos dentro da seção (sem position:fixed + clip-path) e a foto é pré-filtrada num canvas (sem filtro CSS a cada quadro); no book só as folhas vizinhas ficam visíveis/compostas, sem box-shadow nem texturas por página, brilho sem blur. Virada passou de ~20 para ~60 quadros/s no teste.
 - Galeria 3D: cards esmaecem antes de ficar de lado (sumiu a "linha" na borda da tela).
+- Hero (07/12): no lugar dos cortes secos rápidos, sequência lenta (6,5 s por foto) desenhada em canvas já filtrado, com transições alternadas (cortina de baixo, círculo a partir do rosto, cortina lateral, fusão, diagonal) e Ken Burns ancorado no rosto; enquadramento com foco em 18% da altura para não cortar cabeças.
+- Fotos flutuantes acima de "Olá, eu sou Emily" ~70% maiores e mais espaçadas.
+- Galeria 3D: 12 cards no desktop, fotos carregadas de imediato, cards visíveis até ~86° (5 fotos na tela desde o início).
