@@ -37,12 +37,26 @@ Valores em px foram medidos no vídeo e convertidos em vw, com base em 1344 px d
 | Cursor | **Rastro térmico** (azul → verde → amarelo → vermelho) seguindo o mouse nas seções escuras | Canvas de baixa resolução com mapa de cores, só com `pointer: fine` |
 | FAQ | Seção branca, "FAQ" à esquerda e acordeão | Omitido (sem conteúdo) |
 
+## Revisão 2 (após o Caíque reprovar a v1)
+
+Comparando quadro a quadro com o vídeo:
+
+- **Hero**: a foto da Emily agora aparece inteira, como a mídia do hero da referência (sem o escurecimento que a deixava quase preta). Título cinza claro à esquerda, texto justificado à direita.
+- **Frase de posicionamento sobre foto P&B em tela cheia**, com parallax, como o bloco "Rooted in top-level football…".
+- **Títulos**: o desfoque agora depende da posição da linha na tela (linhas perto do rodapé da janela ficam borradas e ficam nítidas ao subir), igual à referência.
+- **Serviços**: cards altos com **foto desfocada** de fundo, título centralizado; no hover o card cresce, a foto fica mais nítida e o texto aparece.
+- **Galeria 3D**: mais cheia (até 26 cards), cards maiores, legenda pequena dentro da foto; no hover, véu fosco com a categoria.
+- **Contato**: bloco dividido (foto P&B à esquerda, painel branco à direita com o degradê térmico no canto), como o "Ready to play at the highest level?".
+- **Rastro térmico**: manchas maiores e mais saturadas, rastro mais longo, como no vídeo.
+- Logo com a 2ª linha em itálico e deslocada, como o logo da referência.
+
+Fotos de fundo (frase, serviços, contato) e as cópias da galeria 3D reaproveitam fotos da própria Emily como **decoração** (CSS `background-image` ou clones `aria-hidden` criados pelo JS). O HTML continua com as mesmas 19 imagens, na mesma ordem e com os mesmos `alt`.
+
 ## Desvios e motivos
 
 - **FAQ, formulário, cookie banner, links legais, mosaico de 10 imagens**: omitidos, porque não há conteúdo da Emily (o mosaico exigiria duplicar imagens no HTML e mudar a contagem do contrato).
 - **Abas de filtro** (atletas): removidas; o tipo ("Carrossel (Post)" / "Vídeo / Reels") aparece como legenda no card, já que não existe o texto "Todos".
 - **Rótulo "Menu"**: só como `aria-label` (não está no inventário como texto visível). No celular, o botão é um ícone de duas linhas.
-- **Bloco de posicionamento sem foto de fundo** e **serviços sem foto**: não há fotos extras da Emily; cada card usa uma das 5 cores da paleta.
 - **Fonte**: a família original não pôde ser lida (fontes locais). Archivo largo foi a alternativa livre mais próxima do desenho visto no vídeo.
 - **Lightbox**: não implementado (exigiria um rótulo "Fechar" que não existe no inventário).
 - **Preloader com logo**: não implementado para não atrasar o primeiro paint.

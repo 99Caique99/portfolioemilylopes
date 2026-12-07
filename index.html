@@ -48,18 +48,20 @@
   <div class="hero__conteudo container">
     <p class="hero__rotulo entra">Fotografia & Social Media</p>
     <div class="hero__grade">
+      <div>
       <h1 class="hero__titulo">
         <span class="linha"><span class="linha__in">Emily</span></span>
         <span class="linha"><span class="linha__in">Lopes</span></span>
       </h1>
+      <div class="hero__botoes entra">
+        <a href="#secao-portfolio" class="botao">Ver Portfólio</a>
+        <a href="#secao-contato" class="botao botao--contorno">Fale Comigo</a>
+      </div>
+      </div>
       <div class="hero__lado entra">
         <p class="hero__intro">Eternizando momentos únicos e construindo presenças digitais autênticas com uma estética visual que transcende.</p>
         <p class="hero__digitacao" id="elemento-digitacao"></p>
       </div>
-    </div>
-    <div class="hero__botoes entra">
-      <a href="#secao-portfolio" class="botao">Ver Portfólio</a>
-      <a href="#secao-contato" class="botao botao--contorno">Fale Comigo</a>
     </div>
     <p class="hero__rolagem entra">Veja mais</p>
   </div>
@@ -73,6 +75,7 @@
 <section id="secao-sobre" class="sobre">
   <!-- Bloco de posicionamento: frase larga com palavras que se juntam ao rolar -->
   <div class="declaracao escuro">
+    <div class="declaracao__foto" aria-hidden="true" style="--img:url('https://i.ibb.co/xq2p7sNN/fotoensaio2.jpg')"></div>
     <div class="container">
       <blockquote class="declaracao__bloco">
         <p class="declaracao__frase" data-espalhar>"A imagem tem a força de congelar o tempo, enquanto uma boa estratégia tem o poder de eternizar uma marca na mente das pessoas."</p>
@@ -81,15 +84,15 @@
     </div>
   </div>
 
-  <!-- Frase de plataforma + card de time -->
+  <!-- Frase de plataforma + "time" (card da Emily) -->
   <div class="perfil escuro">
-    <div class="container perfil__grade">
-      <div class="perfil__texto">
-        <p class="rotulo">Sobre mim</p>
-        <h2 class="titulo titulo--grande">
-          <span class="linha"><span class="linha__in">Olá, eu</span></span>
-          <span class="linha"><span class="linha__in">sou <em>Emily</em></span></span>
-        </h2>
+    <div class="container">
+      <p class="rotulo rotulo--centro">Sobre mim</p>
+      <h2 class="titulo titulo--medio titulo--centro">
+        <span class="linha"><span class="linha__in">Olá, eu</span></span>
+        <span class="linha"><span class="linha__in">sou <em>Emily</em></span></span>
+      </h2>
+      <div class="plataforma-bloco">
         <p class="plataforma revela">Desde que me lembro, a fotografia e a comunicação visual são a minha forma de ver o mundo. Uma câmera e uma estratégia bem definida não são apenas ferramentas — são extensões da essência de uma marca.</p>
         <p class="plataforma revela">Minha paixão é encontrar a beleza nos detalhes, traduzir emoções em imagens e posicionar negócios digitalmente com autenticidade e propósito.</p>
       </div>
@@ -102,8 +105,6 @@
           <span class="membro__funcao">Fotógrafa & Social Media</span>
         </figcaption>
       </figure>
-    </div>
-    <div class="container">
       <dl class="ficha revela">
         <div class="ficha__item"><dt>Experiência em Fotografia</dt><dd>4 Anos</dd></div>
         <div class="ficha__item"><dt>Experiência em Social Media</dt><dd>2 Anos</dd></div>
@@ -126,19 +127,23 @@
       </h2>
       <p class="intro-centro revela">Estratégias criativas e visuais autênticos para conectar sua marca ao público certo, gerando valor e engajamento real.</p>
       <div class="servicos">
-        <article class="servico revela" style="--cor: var(--azul)">
+        <article class="servico revela" style="--cor: var(--azul); --img:url('https://i.ibb.co/bRPQJTRQ/ftcarrosel1jpeg.jpg')">
+          <div class="servico__foto" aria-hidden="true"></div>
           <h3 class="servico__titulo">Gestão de Redes</h3>
           <p class="servico__texto">Planejamento e administração completa do seu perfil, mantendo consistência, relevância e crescimento orgânico.</p>
         </article>
-        <article class="servico revela" style="--cor: var(--ciano)">
+        <article class="servico revela" style="--cor: var(--ciano); --img:url('https://i.ibb.co/tPCRGDDZ/fotocarrosselbolsa.jpg')">
+          <div class="servico__foto" aria-hidden="true"></div>
           <h3 class="servico__titulo">Criação de Conteúdo</h3>
           <p class="servico__texto">Fotos, vídeos e designs exclusivos que transmitem a verdadeira essência e profissionalismo da sua marca.</p>
         </article>
-        <article class="servico revela" style="--cor: var(--verde)">
+        <article class="servico revela" style="--cor: var(--verde); --img:url('https://i.ibb.co/qMW2R9Sp/ftcarrosselperfume1.jpg')">
+          <div class="servico__foto" aria-hidden="true"></div>
           <h3 class="servico__titulo">Estratégia Digital</h3>
           <p class="servico__texto">Análise de mercado e definição de posicionamento para atrair e converter seus seguidores em clientes reais.</p>
         </article>
-        <article class="servico revela" style="--cor: var(--laranja)">
+        <article class="servico revela" style="--cor: var(--laranja); --img:url('https://i.ibb.co/C5C0Lkd7/fotocarroselserum.jpg')">
+          <div class="servico__foto" aria-hidden="true"></div>
           <h3 class="servico__titulo">Identidade Visual</h3>
           <p class="servico__texto">Desenvolvimento de uma estética única e coesa para destacar o seu negócio na multidão e gerar desejo.</p>
         </article>
@@ -240,27 +245,25 @@
   </div>
 </section>
 
-<!-- Contato: título grande à esquerda + card fosco no lugar do formulário -->
-<section id="secao-contato" class="contato escuro">
-  <div class="container">
+<!-- Contato: CTA dividido (foto P&B à esquerda, painel branco à direita) -->
+<section id="secao-contato" class="contato">
+  <div class="contato__foto" aria-hidden="true" style="--img:url('https://i.ibb.co/BHTWgQd2/fotoensaio4.jpg')"></div>
+  <div class="contato__painel claro">
     <p class="rotulo">Vamos contar a sua história</p>
-    <h2 class="titulo titulo--grande">
+    <h2 class="titulo titulo--cta">
       <span class="linha"><span class="linha__in">Sua essência em</span></span>
       <span class="linha"><span class="linha__in">Arte</span></span>
     </h2>
-    <div class="contato__grade">
-      <p class="intro-lado revela">Entre em contato e me permita eternizar seus melhores momentos através do meu olhar.</p>
-      <div class="contato__card revela">
-        <div class="campo">
-          <a href="https://wa.me/5521990475681" target="_blank" rel="noopener" class="campo__rotulo">WhatsApp</a>
-          <a href="https://wa.me/5521990475681" target="_blank" rel="noopener" class="campo__valor">+55 21 99047-5681</a>
-        </div>
-        <div class="campo">
-          <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="campo__rotulo">Instagram</a>
-          <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="campo__valor">@emilylopes_q</a>
-        </div>
-      </div>
+    <p class="contato__texto revela">Entre em contato e me permita eternizar seus melhores momentos através do meu olhar.</p>
+    <div class="contato__botoes revela">
+      <a href="https://wa.me/5521990475681" target="_blank" rel="noopener" class="botao botao--escuro">WhatsApp</a>
+      <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="botao botao--escuro-contorno">Instagram</a>
     </div>
+    <div class="contato__valores revela">
+      <a href="https://wa.me/5521990475681" target="_blank" rel="noopener">+55 21 99047-5681</a>
+      <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener">@emilylopes_q</a>
+    </div>
+    <div class="contato__calor" aria-hidden="true"></div>
   </div>
 </section>
 </main>

@@ -5,7 +5,10 @@ const ponteiroFino = matchMedia('(pointer: fine)').matches;
 /* ---------- Entrada do hero ---------- */
 requestAnimationFrame(() => requestAnimationFrame(() => {
   document.body.classList.add('carregado');
-  document.querySelectorAll('.hero .linha').forEach(l => l.classList.add('visivel'));
+  document.querySelectorAll('.hero .linha__in').forEach((l, i) => {
+    l.style.transition = `filter 1.2s var(--ease) ${.15 + i * .12}s, opacity 1.2s var(--ease) ${.15 + i * .12}s`;
+    l.style.setProperty('--b', 0);
+  });
 }));
 
 /* ---------- Cabeçalho: troca de cor sobre seções claras ---------- */
@@ -83,7 +86,32 @@ const observador = new IntersectionObserver(entradas => entradas.forEach(e => {
   e.target.classList.add('visivel');
   observador.unobserve(e.target);
 }), { rootMargin: '0px 0px -15% 0px' });
-document.querySelectorAll('.revela, main .linha').forEach(el => { if (!el.closest('.hero')) observador.observe(el); });
+document.querySelectorAll('.revela').forEach(el => observador.observe(el));
+
+/* ---------- Títulos: cada linha sai do desfoque conforme sobe na tela (como na referência) ---------- */
+const linhasTitulo = [...document.querySelectorAll('main .linha__in')].filter(l => !l.closest('.hero'));
+function desfocarLinhas() {
+  const vh = innerHeight;
+  linhasTitulo.forEach(l => {
+    const t = l.getBoundingClientRect().top;
+    const b = reduzMovimento ? 0 : Math.min(1, Math.max(0, (t - vh * .6) / (vh * .3)));
+    l.style.setProperty('--b', b.toFixed(3));
+  });
+}
+addEventListener('scroll', desfocarLinhas, { passive: true });
+addEventListener('resize', desfocarLinhas);
+desfocarLinhas();
+
+/* ---------- Parallax da foto atrás da frase ---------- */
+const fotoFrase = document.querySelector('.declaracao__foto');
+if (fotoFrase && !reduzMovimento) {
+  const mover = () => {
+    const r = fotoFrase.parentElement.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    fotoFrase.style.transform = `translate3d(0, ${((r.top + r.height / 2 - innerHeight / 2) * -.12).toFixed(1)}px, 0)`;
+  };
+  addEventListener('scroll', mover, { passive: true }); mover();
+}
 
 /* ---------- Frase de posicionamento: palavras espalhadas que se juntam com a rolagem ---------- */
 const frase = document.querySelector('[data-espalhar]');
@@ -91,8 +119,7 @@ if (frase && !reduzMovimento) {
   const atualizarFrase = () => {
     const r = frase.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .75)));
-    frase.style.wordSpacing = `${((1 - p) * 1.6).toFixed(3)}em`;
-    frase.style.opacity = (.35 + p * .65).toFixed(3);
+    frase.style.wordSpacing = `${((1 - p) * 2.2).toFixed(3)}em`;
   };
   addEventListener('scroll', atualizarFrase, { passive: true });
   addEventListener('resize', atualizarFrase);
@@ -152,20 +179,26 @@ const cilindro = document.querySelector('[data-cilindro]');
 if (cilindro && !reduzMovimento) {
   const anel = cilindro.querySelector('.cilindro__anel');
   const originais = [...anel.children];
-  for (let c = 0; c < 3; c++) originais.forEach(card => {
-    const copia = card.cloneNode(true);
+  // cópias decorativas (aria-hidden) usando também as fotos das obras, para o anel ficar cheio como na referência
+  const fotosExtras = [...document.querySelectorAll('.carrossel__slide')].map(img => img.getAttribute('src'));
+  const totalCards = innerWidth < 768 ? 18 : 26;
+  for (let i = originais.length, k = 0; i < totalCards; i++, k++) {
+    const base = originais[k % originais.length];
+    const copia = base.cloneNode(true);
     copia.setAttribute('aria-hidden', 'true');
-    copia.querySelectorAll('img').forEach(img => { img.alt = ''; });
+    const img = copia.querySelector('img');
+    img.alt = '';
+    if (k % 2 === 0 && fotosExtras.length) img.src = fotosExtras[(k / 2) % fotosExtras.length];
     anel.appendChild(copia);
-  });
+  }
   const cards = [...anel.children];
   const N = cards.length, passoAng = 360 / N;
   // variação de tamanho, proporção e altura, como as fotos soltas da referência
-  const formas = [[1, '3/4', -.2], [.78, '4/5', .24], [1.1, '3/4', .04], [.72, '1/1', -.3], [.95, '3/4', .2], [.85, '4/5', -.08], [.7, '3/4', .3], [1, '4/5', -.26], [.8, '1/1', .1]];
+  const formas = [[1.15, '3/4', -.05], [.7, '4/5', .28], [.95, '3/4', -.3], [.62, '1/1', .05], [1, '4/5', .24], [.78, '3/4', -.2], [.66, '3/4', .32], [1.05, '3/4', .1], [.72, '1/1', -.32], [.85, '4/5', .02], [.6, '3/4', -.12]];
   let raio = 0, alturaArea = 0;
   const medir = () => {
     const P = parseFloat(getComputedStyle(cilindro).perspective) || 1000;
-    raio = Math.max(380, Math.min(1200, innerWidth * .6));
+    raio = Math.max(340, Math.min(1000, innerWidth * .46));
     alturaArea = cilindro.clientHeight;
     // câmera dentro do anel: o card da frente fica um pouco atrás do plano da tela e os laterais "passam" pela câmera
     anel.style.transform = `translateZ(${(raio - P * .12).toFixed(0)}px)`;
@@ -177,9 +210,9 @@ if (cilindro && !reduzMovimento) {
   });
   const posicionar = giro => {
     cards.forEach((c, i) => {
-      const dy = formas[i % formas.length][2] * alturaArea;
+      const dy = formas[i % formas.length][2] * alturaArea * .62;
       let ang = ((i * passoAng + giro) % 360 + 540) % 360 - 180;
-      c.style.visibility = Math.abs(ang) > 75 ? 'hidden' : 'visible';
+      c.style.visibility = Math.abs(ang) > 80 ? 'hidden' : 'visible';
       c.style.transform = `translateY(calc(-50% + ${dy.toFixed(1)}px)) rotateY(${ang.toFixed(2)}deg) translateZ(${-raio}px)`;
     });
   };
@@ -208,7 +241,7 @@ if (cilindro && !reduzMovimento) {
 const tela = document.getElementById('calor');
 if (tela && ponteiroFino && !reduzMovimento) {
   const ctx = tela.getContext('2d');
-  const ESC = 8;
+  const ESC = 10;
   let w = 0, h = 0, calor, img, ativo = false, ultimo = null;
   const redimensionar = () => {
     w = Math.ceil(innerWidth / ESC); h = Math.ceil(innerHeight / ESC);
@@ -217,7 +250,7 @@ if (tela && ponteiroFino && !reduzMovimento) {
   };
   redimensionar(); addEventListener('resize', redimensionar);
   // paleta térmica: azul → ciano → verde → amarelo → laranja-vermelho
-  const paradas = [[0, 33, 61, 237, 0], [.25, 0, 172, 215, .45], [.5, 0, 177, 129, .7], [.72, 230, 200, 42, .85], [1, 255, 55, 0, .95]];
+  const paradas = [[0, 0, 60, 200, 0], [.12, 0, 120, 210, .55], [.28, 0, 172, 190, .8], [.42, 0, 177, 110, .9], [.58, 230, 200, 42, .92], [.74, 255, 90, 0, .95], [1, 225, 40, 10, .95]];
   const LUT = new Uint8ClampedArray(256 * 4);
   for (let i = 0; i < 256; i++) {
     const t = i / 255;
@@ -225,7 +258,7 @@ if (tela && ponteiroFino && !reduzMovimento) {
     const a = paradas[k], b = paradas[k + 1], f = (t - a[0]) / (b[0] - a[0]);
     for (let c = 1; c <= 4; c++) LUT[i * 4 + c - 1] = (a[c] + (b[c] - a[c]) * f) * (c === 4 ? 255 : 1);
   }
-  const R = 7;
+  const R = 10;
   const pingar = (cx, cy, forca) => {
     const x0 = Math.max(0, cx - R | 0), x1 = Math.min(w - 1, cx + R | 0), y0 = Math.max(0, cy - R | 0), y1 = Math.min(h - 1, cy + R | 0);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -237,8 +270,8 @@ if (tela && ponteiroFino && !reduzMovimento) {
     const x = e.clientX / ESC, y = e.clientY / ESC;
     if (ultimo) {
       const dist = Math.hypot(x - ultimo[0], y - ultimo[1]);
-      const passos = Math.min(20, Math.ceil(dist / 2));
-      for (let s = 1; s <= passos; s++) pingar(ultimo[0] + (x - ultimo[0]) * s / passos, ultimo[1] + (y - ultimo[1]) * s / passos, .09);
+      const passos = Math.min(24, Math.ceil(dist / 1.5));
+      for (let s = 1; s <= passos; s++) pingar(ultimo[0] + (x - ultimo[0]) * s / passos, ultimo[1] + (y - ultimo[1]) * s / passos, .16);
     }
     ultimo = [x, y];
     if (!ativo) { ativo = true; requestAnimationFrame(desenhar); }
@@ -248,7 +281,7 @@ if (tela && ponteiroFino && !reduzMovimento) {
     let soma = 0;
     const d = img.data;
     for (let i = 0; i < calor.length; i++) {
-      const v = calor[i] *= .975;
+      const v = calor[i] *= .988;
       soma += v;
       const j = i * 4;
       if (v < .02) { d[j + 3] = 0; continue; }
