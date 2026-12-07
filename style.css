@@ -90,8 +90,9 @@ main,.rodape{position:relative;z-index:2}
 
 /* 3.4 Hover em cards com foto: desfoque + seta */
 .card-foto__midia{position:relative;overflow:hidden}
-.card-foto__midia img,.card-foto__midia video{transition:filter .4s var(--ease)}
-.card-foto:hover .card-foto__midia img,.card-foto:hover .card-foto__midia video{filter:blur(14px) brightness(.85)}
+.card-foto__midia img,.card-foto__midia video{transition:filter .5s var(--ease),transform .9s var(--ease)}
+/* sem desfoque no hover (pedido do Caíque): a foto aproxima e escurece um pouco */
+.card-foto:hover .card-foto__midia img,.card-foto:hover .card-foto__midia video{filter:brightness(.82);transform:scale(1.07)}
 .seta{position:absolute;top:.7rem;right:.7rem;width:22px;height:22px;color:#fff;z-index:3;opacity:0;transform:translate(-4px,4px);transition:opacity .35s var(--ease),transform .35s var(--ease)}
 .card-foto:hover .seta{opacity:1;transform:none}
 
@@ -156,11 +157,13 @@ body.menu-aberto .cabecalho{color:#fff}
 @keyframes descer{0%{transform:scaleY(0)}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
 /* ---------- 4.3 Manifesto ---------- */
-.manifesto{position:relative;z-index:3;height:200vh;background:var(--bg-dark)}
-.manifesto__fixo{position:sticky;top:0;height:100vh;overflow:hidden}
-.manifesto__foto{position:absolute;inset:-6% 0;background:url('https://i.ibb.co/rGf1XwJj/Whats-App-Image-2026-02-26-at-12-55-42.png') 50% 25%/cover no-repeat;filter:grayscale(1) contrast(1.05) brightness(.8)}
-.manifesto__foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,30,30,.85) 0%,rgba(30,30,30,.35) 30%,rgba(30,30,30,.35) 70%,rgba(30,30,30,.7) 100%)}
-.manifesto__conteudo{position:relative;height:100%;display:flex;align-items:flex-start;padding-top:22vh}
+.manifesto{position:relative;z-index:3;background:var(--bg-dark);clip-path:inset(0)}
+.manifesto__fixo{position:relative;min-height:170vh;display:flex;align-items:center}
+.manifesto__fixo::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(30,30,30,.9) 0%,rgba(30,30,30,0) 22%,rgba(30,30,30,0) 78%,rgba(30,30,30,.9) 100%)}
+/* Foto de fundo em parallax: fica fixa na tela (recortada pela seção) e desliza devagar enquanto o texto rola por cima */
+.manifesto__foto{position:fixed;left:0;right:0;top:-25vh;height:150vh;background:url('https://i.ibb.co/rGf1XwJj/Whats-App-Image-2026-02-26-at-12-55-42.png') 50% 35%/cover no-repeat;filter:grayscale(1) contrast(1.05) brightness(.8);will-change:transform}
+.manifesto__foto::after{content:"";position:absolute;inset:0;background:rgba(30,30,30,.38)}
+.manifesto__conteudo{position:relative;z-index:2;padding-block:35vh}
 .manifesto__bloco{width:calc((100vw - 2 * var(--gutter)) * .8)}
 .manifesto__frase{font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:var(--fs-manifesto);line-height:.9;text-align:justify;text-align-last:center}
 .manifesto__frase.montado{text-align-last:left}
@@ -183,7 +186,8 @@ body.menu-aberto .cabecalho{color:#fff}
 .membro{width:clamp(220px,21vw,300px);margin-inline:auto}
 .membro__foto{aspect-ratio:284/360;background:#2a2a2a}
 .membro__foto img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
-.card-foto.membro:hover .membro__foto img{filter:grayscale(1) blur(14px) brightness(.85)}
+.card-foto.membro:hover .membro__foto img{filter:grayscale(0)}
+.membro__foto img{transition:filter .8s var(--ease),transform .9s var(--ease)}
 .membro__legenda{display:flex;justify-content:space-between;gap:1rem;padding-top:.55rem;font-size:var(--fs-xs);line-height:1.2}
 .membro__funcao{text-align:right;color:rgba(255,255,255,.6)}
 .ficha{display:grid;grid-template-columns:repeat(5,1fr);margin-top:clamp(5rem,9vw,8rem)}
@@ -192,15 +196,21 @@ body.menu-aberto .cabecalho{color:#fff}
 .ficha__item dt{font-size:var(--fs-xs);color:var(--muted)}
 
 /* ---------- 4.5 Serviços (bloco branco, acordeão horizontal) ---------- */
-.servicos-bloco{padding-block:var(--section-y)}
+.servicos-bloco{padding-block:var(--section-y);position:relative;z-index:3;background:var(--bg-dark)}
+.servicos-bloco .container{position:relative;z-index:2}
+/* Fundo em parallax (mesmo recurso do manifesto), pedido do Caíque para a área Social Media */
+.fundo-parallax{clip-path:inset(0)}
+.fundo-parallax::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(30,30,30,.9) 0%,rgba(30,30,30,0) 18%,rgba(30,30,30,0) 75%,rgba(30,30,30,.9) 100%)}
+.fundo-parallax__foto{position:fixed;left:0;right:0;top:-25vh;height:150vh;background:url('https://i.ibb.co/1fBHXtb7/Fotoensaio1.jpg') 50% 35%/cover no-repeat;filter:grayscale(1) contrast(1.05) brightness(.7);will-change:transform}
+.fundo-parallax__foto::after{content:"";position:absolute;inset:0;background:rgba(30,30,30,.45)}
 .servicos{display:flex;gap:8px;margin-top:clamp(3rem,6vw,5rem);height:clamp(380px,39vw,520px)}
 .servico{flex:1 1 0;min-width:0;position:relative;overflow:hidden;border-radius:var(--raio-card);background:#2b2b2b;color:#fff;cursor:default;transition:flex-grow .6s var(--ease-io)}
-.servico__foto{position:absolute;inset:0;background:var(--img) center/cover no-repeat;filter:blur(40px);transform:scale(1.2);transition:filter .6s var(--ease-io)}
-.servico::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.35))}
+.servico__foto{position:absolute;inset:0;background:var(--img) center/cover no-repeat;filter:brightness(.78);transform:scale(1.15) translate(var(--mx,0px),var(--my,0px));transition:filter .6s var(--ease-io),transform .9s var(--ease)}
+.servico::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%)}
 .servico__titulo{position:absolute;z-index:1;left:50%;top:calc(100% - 4.5rem);transform:translateX(-50%);width:calc(100% - 2rem);text-align:center;font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:clamp(1.05rem,1.75vw,1.75rem);line-height:1;transition:left .6s var(--ease-io),top .6s var(--ease-io),transform .6s var(--ease-io),width .6s var(--ease-io)}
 .servico__texto{position:absolute;z-index:1;left:1.5rem;right:1.5rem;bottom:1.5rem;max-width:24rem;font-size:14px;line-height:1.4;opacity:0;filter:blur(8px);transition:opacity .4s var(--ease),filter .4s var(--ease)}
 .servico.aberto{flex-grow:2.45}
-.servico.aberto .servico__foto{filter:blur(8px)}
+.servico.aberto .servico__foto{filter:brightness(.7)}
 .servico.aberto .servico__titulo{left:1.5rem;top:1.5rem;transform:none;width:calc(100% - 3rem);text-align:left}
 .servico.aberto .servico__texto{opacity:1;filter:none;transition-delay:.25s}
 .js .servico{transform:translateY(160px) scale(.94);opacity:0;transition:flex-grow .6s var(--ease-io),transform .9s var(--ease),opacity .9s var(--ease)}
@@ -275,7 +285,7 @@ body.menu-aberto .cabecalho{color:#fff}
 
 /* ---------- 3.2 Entradas (mais dinâmicas, pedido do Caíque) ---------- */
 /* Títulos: cada linha sobe, gira de leve e sai do desfoque conforme a rolagem (--b vai de 1 a 0) */
-.js .linha__in{filter:blur(calc(var(--b,1) * 14px));opacity:calc(1 - var(--b,1));transform:translateY(calc(var(--b,1) * 70%)) rotate(calc(var(--b,1) * 5deg)) scale(calc(1 - var(--b,1) * .06));transform-origin:0 100%}
+.js .linha__in{filter:blur(calc(var(--b,1) * 8px));opacity:calc(1 - var(--b,1));transform:translateY(calc(var(--b,1) * 70%)) rotate(calc(var(--b,1) * 5deg)) scale(calc(1 - var(--b,1) * .06));transform-origin:0 100%}
 .titulo--centro .linha__in{transform-origin:50% 100%}
 /* Hero: a foto abre de baixo para cima com zoom, depois as linhas sobem de dentro da máscara */
 .js .hero__midia{clip-path:inset(100% 0 0 0);transition:clip-path 1.5s var(--ease-io) .1s}
@@ -290,14 +300,14 @@ body.menu-aberto .cabecalho{color:#fff}
 .js .hero__rolagem{opacity:0;transition:opacity .8s linear 1.6s}
 .js .carregado .hero__rolagem{opacity:1}
 /* Blocos de texto: sobem 60px saindo do desfoque, em cascata (--d definido no JS) */
-.js .revela{opacity:0;filter:blur(10px);transform:translateY(60px);transition:opacity 1s var(--ease) var(--d,0s),filter 1s var(--ease) var(--d,0s),transform 1.2s var(--ease) var(--d,0s)}
+.js .revela{opacity:0;filter:blur(4px);transform:translateY(60px);transition:opacity 1s var(--ease) var(--d,0s),filter 1s var(--ease) var(--d,0s),transform 1.2s var(--ease) var(--d,0s)}
 .js .revela.visivel{opacity:1;filter:none;transform:none}
 .js .hero .revela{transition-delay:calc(1s + var(--d,0s))}
 /* Cards com foto: a moldura abre de baixo e a foto desce do zoom */
 .js .card-foto.revela{filter:none;transform:translateY(90px)}
 .js .card-foto.revela.visivel{transform:none}
 .js .card-foto.revela .card-foto__midia{clip-path:inset(100% 0 0 0);transition:clip-path 1.3s var(--ease-io) var(--d,0s)}
-.js .card-foto.revela .card-foto__midia img,.js .card-foto.revela .card-foto__midia video{scale:1.35;transition:scale 1.8s var(--ease) var(--d,0s),filter .4s var(--ease)}
+.js .card-foto.revela .card-foto__midia img,.js .card-foto.revela .card-foto__midia video{scale:1.35;transition:scale 1.8s var(--ease) var(--d,0s),filter .5s var(--ease),transform .9s var(--ease)}
 .js .card-foto.revela.visivel .card-foto__midia{clip-path:inset(0 0 0 0)}
 .js .card-foto.revela.visivel .card-foto__midia img,.js .card-foto.revela.visivel .card-foto__midia video{scale:1}
 /* Ficha: números sobem com escala */
@@ -312,6 +322,70 @@ body.menu-aberto .cabecalho{color:#fff}
 /* Foto e painel do contato */
 .js .contato__foto i{clip-path:inset(0 100% 0 0);transition:clip-path 1.4s var(--ease-io)}
 .js .contato__foto.visivel i{clip-path:inset(0 0 0 0)}
+
+
+/* ---------- Efeitos extras (v5) ---------- */
+/* Cursor próprio: ponto + anel que cresce sobre fotos e links */
+.cursor{position:fixed;left:0;top:0;z-index:90;pointer-events:none;mix-blend-mode:normal}
+.cursor__ponto,.cursor__anel{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none}
+.cursor__ponto{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--heat-5)}
+.cursor__anel{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(243,227,195,.6);display:flex;align-items:center;justify-content:center;transition:width .4s var(--ease),height .4s var(--ease),margin .4s var(--ease),background-color .4s var(--ease),border-color .4s}
+.cursor__anel svg{width:22px;height:22px;color:var(--ink-dark);opacity:0;transform:scale(.4) rotate(-45deg);transition:opacity .3s,transform .4s var(--ease)}
+.cursor--link .cursor__anel{width:56px;height:56px;margin:-28px 0 0 -28px;border-color:var(--heat-4)}
+.cursor--foto .cursor__anel{width:88px;height:88px;margin:-44px 0 0 -44px;background:var(--heat-5);border-color:transparent}
+.cursor--foto .cursor__anel svg{opacity:1;transform:none}
+.cursor--foto .cursor__ponto{opacity:0}
+.cursor.sobre-claro .cursor__ponto{background:var(--ink-dark)}
+.cursor.sobre-claro .cursor__anel{border-color:rgba(30,30,30,.5)}
+.cursor.oculto{opacity:0}
+@media (pointer:fine){html.cursor-ativo,html.cursor-ativo a,html.cursor-ativo button,html.cursor-ativo [tabindex]{cursor:none}}
+@media (pointer:coarse){.cursor{display:none}}
+/* Cards com inclinação 3D */
+.inclina{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s var(--ease)}
+.inclina.movendo{transition:transform .12s linear}
+.js .card-foto.revela .card-foto__midia.inclina{transition:clip-path 1.3s var(--ease-io) var(--d,0s),transform .6s var(--ease)}
+.js .card-foto.revela .card-foto__midia.inclina.movendo{transition:clip-path 1.3s var(--ease-io) var(--d,0s),transform .12s linear}
+/* Botões magnéticos */
+.magnetico{transition:transform .5s var(--ease),background-color .35s var(--ease),color .35s var(--ease)}
+/* Faixa das obras entorta com a velocidade da rolagem */
+.obras__trilho{transform:skewX(var(--skew,0deg));transition:transform .5s var(--ease)}
+/* Hero acompanha o mouse */
+.hero__midia{transform:translate3d(var(--hx,0px),var(--hy,0px),0) scale(1.04);transition:transform 1.2s var(--ease)}
+.hero__titulo{transform:translate3d(calc(var(--hx,0px) * -.4),calc(var(--hy,0px) * -.4),0);transition:transform 1.2s var(--ease)}
+/* Linha do rodapé desenha ao entrar */
+.js .rodape__base{background:linear-gradient(var(--line),var(--line)) 0 0/0 1px no-repeat;border-top-color:transparent;transition:background-size 1.6s var(--ease-io)}
+.js .rodape__marca.visivel + .rodape__base{background-size:100% 1px}
+@media (prefers-reduced-motion:reduce){.cursor{display:none}.inclina,.obras__trilho,.hero__midia,.hero__titulo{transform:none!important}}
+
+
+/* ---------- Book de fotos (v5) ---------- */
+.book{position:relative;z-index:3;padding-block:var(--section-y);background:var(--bg-dark);overflow:hidden}
+.book__palco{display:flex;justify-content:center;margin-top:clamp(2.5rem,5vw,4rem);padding-inline:var(--gutter);perspective:2200px}
+.book__livro{--pag:min(40vw,440px);position:relative;width:calc(var(--pag) * 2);aspect-ratio:3/2;transform-style:preserve-3d;transform:rotateX(8deg);transition:transform 1.2s var(--ease);outline:none}
+.book__livro:focus-visible{outline:2px solid var(--heat-4);outline-offset:12px}
+.book__livro::before{content:"";position:absolute;inset:auto 4% -7% 4%;height:12%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);filter:blur(12px);transform:translateZ(-1px)}
+.book__folha{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.645,.045,.355,1);cursor:pointer}
+.book__folha.virada{transform:rotateY(-180deg)}
+.book__face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#F3EEE6;padding:7%;display:flex;flex-direction:column;overflow:hidden}
+.book__face--verso{transform:rotateY(180deg)}
+.book__face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 12%)}
+.book__face--verso::after{background:linear-gradient(270deg,rgba(0,0,0,.22),rgba(0,0,0,0) 12%)}
+.book__face img{flex:1;min-height:0;width:100%;object-fit:cover;filter:saturate(.95)}
+.book__num{margin-top:.6rem;font-size:11px;color:rgba(30,30,30,.55);font-stretch:112%}
+.book__face--verso .book__num{text-align:right}
+.book__capa{background:#161616;align-items:center;justify-content:center;padding:0}
+.book__capa .marca{font-size:clamp(2rem,4vw,3.6rem);color:#F3E3C3}
+.book__capa::before{content:"";position:absolute;inset:6%;border:1px solid rgba(243,227,195,.25)}
+.book__controles{display:flex;justify-content:center;align-items:center;gap:1.5rem;margin-top:clamp(2rem,4vw,3rem)}
+.book__botao{width:52px;height:52px;border:1px solid rgba(255,255,255,.5);border-radius:50%;display:grid;place-items:center;transition:background-color .3s,color .3s,opacity .3s}
+.book__botao svg{width:20px;height:20px}
+.book__botao:hover{background:#fff;color:var(--ink-dark)}
+.book__botao:disabled{opacity:.3;pointer-events:none}
+.book__contador{min-width:5.5em;text-align:center;font-size:var(--fs-xs);color:var(--muted);font-variant-numeric:tabular-nums}
+/* celular: uma página por vez */
+.book--simples .book__livro{--pag:min(82vw,420px);width:var(--pag);aspect-ratio:3/4}
+.book--simples .book__folha{left:0;width:100%}
+.book--simples .book__folha.virada{pointer-events:none;transform:rotateY(-180deg);opacity:0;transition:transform 1s cubic-bezier(.645,.045,.355,1),opacity .2s linear .7s}
 
 /* ---------- 5. Responsivo ---------- */
 @media (max-width:1023px){
@@ -328,8 +402,8 @@ body.menu-aberto .cabecalho{color:#fff}
   .grade-fundo i:nth-child(n+3):not(:last-child){display:none}
   .hero__titulo,.hero__digitacao{font-size:clamp(1.9rem,9.6vw,4rem)}
   .botao{width:100%}
-  .manifesto{height:160vh}
-  .manifesto__conteudo{padding-top:16vh}
+  .manifesto__fixo{min-height:140vh}
+  .manifesto__conteudo{padding-block:30vh}
   .perfil__decor{display:none}
   .perfil__time{margin-top:5rem}
   .ficha{grid-template-columns:1fr 1fr}
@@ -365,8 +439,8 @@ body.menu-aberto .cabecalho{color:#fff}
   .preloader__logo{clip-path:none}
   .js .rodape__marca{clip-path:none}
   .calor{display:none}
-  .manifesto{height:auto}
-  .manifesto__fixo{position:relative;height:auto;min-height:100vh}
+  .manifesto__foto,.fundo-parallax__foto{transform:none!important}
+  .book__livro{transform:none}
   .portfolio__cabeca{position:relative;top:0;padding-bottom:0}
   .cilindro{height:auto;margin-top:2rem;perspective:none;cursor:auto}
   .cilindro__anel{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-inline:var(--gutter)}

@@ -78,3 +78,11 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 - **Letreiro removido** a pedido do Caíque ("tá feio"). Única divergência do verify: `palavras do letreiro` (0/7), intencional.
 - **Entradas mais dinâmicas** (pedido do Caíque): foto do hero abre de baixo com zoom e as linhas do título sobem girando; títulos de seção sobem/giram/saem do desfoque pela rolagem; blocos sobem 60px em cascata; cards com foto abrem a moldura de baixo com a foto saindo do zoom; números da ficha crescem; serviços sobem em sequência; o cilindro entra de longe girando rápido e desacelera; foto do contato abre lateralmente.
 - Desvios do prompt: links do header ficam visíveis no desktop (ícone só ≤1023px); sem GSAP (rolagem nativa + Lenis); rastro em canvas 2D em vez de WebGL; FAQ/formulário/"Let's get started" não existem no conteúdo da Emily.
+
+## v5 — mais efeitos e menos desfoque (07/12, branch redesign/mais-efeitos)
+
+- Menos desfoque, como o Caíque pediu: fotos dos serviços agora nítidas (só escurecidas para o título ler); hover dos cards aproxima a foto em vez de borrar; foto do perfil ganha cor no hover; desfoque das entradas reduzido (títulos 8px, blocos 4px).
+- Efeitos novos: cursor próprio (anel cresce com seta sobre fotos), botões magnéticos, inclinação 3D nas fotos das obras e do perfil, foto dos serviços desliza com o mouse, hero acompanha o mouse, faixa das obras entorta com a velocidade da rolagem, números da ficha contam ao entrar (texto final igual), linha do rodapé se desenha.
+- Fundo em parallax: a foto P&B do manifesto agora é um plano de fundo que desliza devagar (fixa e recortada pela seção, ~18% da velocidade). O mesmo recurso foi aplicado ao bloco "Social Media", que passou de branco para escuro sobre a foto Fotoensaio1 em P&B.
+- Galeria 3D: 10 cards (6 originais + 4 decorativos) no desktop, 8 no celular, giro ~3× mais lento, menos variação de tamanho e altura, sem sobreposição.
+- **Book de fotos** (pedido do Caíque): livro que folheia depois do portfólio, com todas as 19 fotos do site (montado no JS a partir das <img> existentes, alts copiados). Desktop em página dupla; celular em página única. Setas, teclado, clique e arrastar. Desvio aprovado: novo título "Book de" / "Fotos" (2 textos novos no verify).
