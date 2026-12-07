@@ -154,8 +154,7 @@ if (frase && !reduzMovimento) {
     frase.append(s, i < palavras.length - 1 ? ' ' : '');
     return s;
   });
-  const foto = document.querySelector('.manifesto__foto');
-  aoRolar.push(() => {
+    aoRolar.push(() => {
     const r = manifesto.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
     const p = limitar(-r.top / (r.height - innerHeight));
@@ -164,7 +163,20 @@ if (frase && !reduzMovimento) {
     frase.classList.toggle('montado', junta >= 1);
     const luz = limitar((p - .1) / .6) * spans.length;
     spans.forEach((s, i) => { s.style.color = `rgba(255,255,255,${(.28 + .72 * limitar(luz - i)).toFixed(2)})`; });
-    foto.style.transform = `translate3d(0, ${(p * -40).toFixed(1)}px, 0) scale(${(1.08 - p * .08).toFixed(3)})`;
+    
+  });
+}
+
+/* ---------- Fundos em parallax (manifesto e Social Media): a foto anda a ~18% da velocidade do texto ---------- */
+if (!reduzMovimento) {
+  document.querySelectorAll('.manifesto__foto, .fundo-parallax__foto').forEach(foto => {
+    const secao = foto.closest('.manifesto, .fundo-parallax');
+    aoRolar.push(() => {
+      const r = secao.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > innerHeight + 50) return;
+      const centro = r.top + r.height / 2 - innerHeight / 2;
+      foto.style.transform = `translate3d(0, ${(centro * .18).toFixed(1)}px, 0)`;
+    });
   });
 }
 
@@ -253,7 +265,7 @@ if (cilindro && !reduzMovimento) {
   const anel = cilindro.querySelector('.cilindro__anel');
   const originais = [...anel.children];
   const fotosExtras = [...document.querySelectorAll('.projeto__foto img, .carrossel__slide')].map(img => img.getAttribute('src'));
-  const total = innerWidth < 768 ? 14 : 18;
+  const total = innerWidth < 768 ? 8 : 10; // poucos cards para cada foto ficar fácil de ver
   for (let k = 0; originais.length + k < total; k++) {
     const d = document.createElement('div');
     d.className = 'projeto-decor';
@@ -266,7 +278,7 @@ if (cilindro && !reduzMovimento) {
   const copias = [...anel.querySelectorAll('.projeto-decor')];
   for (let i = 0; cards.length < total; i++) { if (originais[i]) cards.push(originais[i]); if (copias[i * 2]) cards.push(copias[i * 2]); if (copias[i * 2 + 1]) cards.push(copias[i * 2 + 1]); }
   const N = cards.length, passo = 360 / N;
-  const formas = [[1.1, '28/30', -.04], [.75, '4/5', .26], [.95, '3/4', -.28], [.68, '1/1', .08], [1, '4/5', .22], [.8, '3/4', -.18]];
+  const formas = [[1, '28/30', -.06], [.85, '4/5', .12], [.95, '3/4', -.1], [.85, '1/1', .08], [1, '4/5', .1], [.9, '3/4', -.12]];
   const fase = cards.map((_, i) => i * 1.7);
   let raio = 0, alturaArea = 0;
   const medir = () => {
@@ -282,7 +294,7 @@ if (cilindro && !reduzMovimento) {
   });
   const posicionar = (giro, t) => {
     cards.forEach((c, i) => {
-      const dy = formas[i % formas.length][2] * alturaArea * .6 + Math.sin(t / 1400 + fase[i]) * 20;
+      const dy = formas[i % formas.length][2] * alturaArea * .6 + Math.sin(t / 2200 + fase[i]) * 10;
       const ang = ((i * passo + giro) % 360 + 540) % 360 - 180;
       c.style.visibility = Math.abs(ang) > 80 ? 'hidden' : 'visible';
       c.style.transform = `translateY(calc(-50% + ${dy.toFixed(1)}px)) rotateY(${ang.toFixed(2)}deg) translateZ(${-raio}px)`;
@@ -293,17 +305,17 @@ if (cilindro && !reduzMovimento) {
   let giro = 0, extra = 0, arrastando = false, xAnt = 0, ultimoY = scrollY, visivel = false, entrou = false;
   new IntersectionObserver(([e]) => {
     visivel = e.isIntersecting;
-    if (visivel && !entrou) { entrou = true; cilindro.classList.add('visivel'); extra = 4; } // entra girando rápido e desacelera
+    if (visivel && !entrou) { entrou = true; cilindro.classList.add('visivel'); extra = 1.2; } // entra girando um pouco mais rápido e desacelera
   }, { threshold: .15 }).observe(cilindro);
-  aoRolar.push(() => { extra += (scrollY - ultimoY) * .015; ultimoY = scrollY; });
+  aoRolar.push(() => { extra += (scrollY - ultimoY) * .004; ultimoY = scrollY; });
   cilindro.addEventListener('pointerdown', e => { arrastando = true; xAnt = e.clientX; cilindro.classList.add('arrastando'); cilindro.setPointerCapture(e.pointerId); });
-  cilindro.addEventListener('pointermove', e => { if (!arrastando) return; const dx = e.clientX - xAnt; giro += dx * .09; extra = dx * .03; xAnt = e.clientX; });
+  cilindro.addEventListener('pointermove', e => { if (!arrastando) return; const dx = e.clientX - xAnt; giro += dx * .09; extra = dx * .015; xAnt = e.clientX; });
   const soltar = () => { arrastando = false; cilindro.classList.remove('arrastando'); };
   cilindro.addEventListener('pointerup', soltar); cilindro.addEventListener('pointercancel', soltar);
   const quadro = t => {
     if (visivel) {
-      if (!arrastando) giro += .05 + extra;
-      extra *= .94;
+      if (!arrastando) giro += .018 + extra;
+      extra *= .95;
       posicionar(giro, t);
     }
     requestAnimationFrame(quadro);
@@ -385,6 +397,95 @@ if (tela && ponteiroFino && !reduzMovimento) {
 }
 
 
+
+/* ---------- Book de fotos: livro que folheia com todas as fotos do site ---------- */
+const livro = document.querySelector('[data-book]');
+if (livro) {
+  const blocoBook = livro.closest('.book');
+  const btnAnt = document.querySelector('[data-book-anterior]');
+  const btnProx = document.querySelector('[data-book-proxima]');
+  const contador = blocoBook.querySelector('.book__contador');
+  const vistas = new Set();
+  const fotosBook = [...document.querySelectorAll('main img')].filter(i => !i.closest('[data-book]')).map(i => ({ src: i.getAttribute('src'), alt: i.getAttribute('alt') || '' }))
+    .filter(f => !vistas.has(f.src) && vistas.add(f.src));
+  const total = fotosBook.length;
+  let folhas = [], atual = 0, simples = null, arrastou = false;
+  const face = (f, n, verso) => {
+    const d = document.createElement('div');
+    d.className = 'book__face' + (verso ? ' book__face--verso' : '');
+    if (!f) { d.classList.add('book__capa'); d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<span class="marca">Emily Lopes</span>'; return d; }
+    const img = document.createElement('img');
+    img.src = f.src; img.alt = f.alt; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+    const num = document.createElement('span');
+    num.className = 'book__num'; num.setAttribute('aria-hidden', 'true');
+    num.textContent = `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    d.append(img, num);
+    return d;
+  };
+  function montar() {
+    const modo = innerWidth < 768;
+    if (modo === simples) return;
+    simples = modo;
+    blocoBook.classList.toggle('book--simples', simples);
+    livro.innerHTML = '';
+    const faces = [null, ...fotosBook]; // capa + fotos
+    folhas = [];
+    const passo = simples ? 1 : 2;
+    for (let i = 0; i < faces.length; i += passo) {
+      const folha = document.createElement('div');
+      folha.className = 'book__folha';
+      folha.append(face(faces[i], i, false));
+      if (!simples && i + 1 < faces.length) folha.append(face(faces[i + 1], i + 1, true));
+      livro.appendChild(folha);
+      folhas.push(folha);
+    }
+    folhas.forEach((f, k) => f.addEventListener('click', () => arrastou ? (arrastou = false) : ir(f.classList.contains('virada') ? k : k + 1)));
+    atual = Math.min(atual, folhas.length);
+    atualizar();
+  }
+  function atualizar() {
+    folhas.forEach((f, k) => {
+      const virada = k < atual;
+      f.classList.toggle('virada', virada);
+      // as viradas empilham à esquerda, as outras à direita
+      f.style.zIndex = virada ? k + 1 : folhas.length - k;
+      f.querySelectorAll('img').forEach(im => { im.closest('.book__face').inert = simples ? virada : false; });
+    });
+    btnAnt.disabled = atual === 0;
+    btnProx.disabled = atual >= (simples ? folhas.length - 1 : folhas.length);
+    const z = n => String(n).padStart(2, '0');
+    const esq = atual * 2 - 1, dir = Math.min(total, atual * 2);
+    contador.textContent = simples ? `${z(atual)} / ${z(total)}` : atual === 0 ? `— / ${z(total)}` : esq >= total ? `${z(total)} / ${z(total)}` : `${z(esq)}–${z(dir)} / ${z(total)}`;
+  }
+  function ir(k) {
+    const max = simples ? folhas.length - 1 : folhas.length;
+    atual = limitar(k, 0, max);
+    atualizar();
+  }
+  btnAnt.addEventListener('click', () => ir(atual - 1));
+  btnProx.addEventListener('click', () => ir(atual + 1));
+  livro.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); ir(atual + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); ir(atual - 1); }
+  });
+  let x0 = null;
+  livro.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  livro.addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    arrastou = Math.abs(dx) > 50;
+    if (arrastou) { setTimeout(() => { arrastou = false; }, 50); ir(atual + (dx < 0 ? 1 : -1)); }
+  }, true);
+  addEventListener('resize', montar);
+  montar();
+  // ao aparecer, o livro abre sozinho a capa
+  if (!reduzMovimento) new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return;
+    o.disconnect();
+    setTimeout(() => { if (atual === 0) ir(1); }, 700);
+  }, { threshold: .5 }).observe(livro);
+}
+
 /* ---------- Efeitos extras (v5) ---------- */
 if (ponteiroFino && !reduzMovimento) {
   // Cursor próprio (decorativo)
@@ -400,7 +501,7 @@ if (ponteiroFino && !reduzMovimento) {
     mx = e.clientX; my = e.clientY;
     cursor.classList.remove('oculto');
     const alvo = e.target.closest ? e.target : null;
-    const foto = alvo && alvo.closest('.card-foto, .servico, .projeto-decor');
+    const foto = alvo && alvo.closest('.card-foto, .servico, .projeto-decor, .book__folha');
     const link = alvo && alvo.closest('a, button');
     cursor.classList.toggle('cursor--foto', !!foto && !link);
     cursor.classList.toggle('cursor--link', !!link);
