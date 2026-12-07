@@ -90,3 +90,5 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 ## v6 — botão de WhatsApp (07/12)
 - No contato, o número "+55 21 99047-5681" virou o botão "Chamar no WhatsApp" (mesmo link wa.me, nova aba), a pedido do Caíque. Desvio aprovado no verify.
 - Botões de WhatsApp e Instagram (07/12): preto #0E0E0E com dourado #D4AF6A, hover inverte. Instagram virou botão com ícone mantendo o texto "@emilylopes_q".
+- Book de fotos v7: capa de couro com logo em dourado e moldura, guarda com monograma, páginas de papel com fotos emolduradas, espessura das páginas, sombreado ao virar, brilho dourado; entrada: o livro chega de longe girando, pousa fechado e a capa abre sozinha.
+- Alinhamento: card de contato e botões centralizados, manifesto centralizado, ficha centralizada, texto do portfólio centralizado; no celular, painel do contato e cards das obras centralizados.
