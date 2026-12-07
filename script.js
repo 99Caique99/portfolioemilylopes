@@ -74,6 +74,37 @@ function animarTexto() {
 if (reduzMovimento) elementoTexto.textContent = frases[0];
 else setTimeout(animarTexto, 1000);
 
+/* ---------- Hero: montagem com cortes secos (camada decorativa sobre a foto real) ---------- */
+const montagem = document.querySelector('.hero__montagem');
+const hero = document.getElementById('inicio');
+if (montagem && !reduzMovimento) {
+  const fotoHero = 'https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg';
+  const fotos = [...document.querySelectorAll('.projeto__foto img')].map(i => i.getAttribute('src'));
+  const cortes = [[fotoHero, '50% 30%', 1], ...fotos.map(f => [f, '50% 40%', 1]), [fotoHero, '50% 25%', 1.45], [fotoHero, '50% 20%', 1.7]];
+  const ordem = [0, 1, 7, 2, 3, 8, 4, 5, 6];
+  addEventListener('load', () => {
+    cortes.forEach(([u]) => { const im = new Image(); im.src = u; });
+    let i = 0, ativo = true;
+    new IntersectionObserver(([e]) => { ativo = e.isIntersecting; }).observe(hero);
+    setTimeout(function cortar() {
+      if (ativo && !document.hidden) {
+        const [u, pos, zoom] = cortes[ordem[i++ % ordem.length]];
+        montagem.style.setProperty('--corte', `url("${u}")`);
+        montagem.style.setProperty('--pos', pos);
+        montagem.style.setProperty('--zoom', zoom);
+      }
+      setTimeout(cortar, 380 + Math.random() * 220);
+    }, 1400);
+  });
+}
+
+/* ---------- Hero fixo: some quando a frase já cobriu a tela (as seções seguintes são transparentes) ---------- */
+const declaracao = document.querySelector('.declaracao');
+function esconderHero() {
+  hero.style.visibility = declaracao.getBoundingClientRect().bottom <= innerHeight ? 'hidden' : 'visible';
+}
+addEventListener('scroll', esconderHero, { passive: true }); esconderHero();
+
 /* ---------- Letreiro (faixa toda aria-hidden; conteúdo repetido para o loop) ---------- */
 const palavrasLetreiro = ['Fotografia', 'Social Media', 'Retratos', 'Estratégia', 'Momentos', 'Conteúdo', 'Arte'];
 let htmlLetreiro = '';

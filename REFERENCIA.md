@@ -52,6 +52,12 @@ Comparando quadro a quadro com o vídeo:
 
 Fotos de fundo (frase, serviços, contato) e as cópias da galeria 3D reaproveitam fotos da própria Emily como **decoração** (CSS `background-image` ou clones `aria-hidden` criados pelo JS). O HTML continua com as mesmas 19 imagens, na mesma ordem e com os mesmos `alt`.
 
+## Revisão 3: hero
+
+- Hero **fixo (sticky)**: a faixa do letreiro (#232323) e a frase sobem por cima dele, como na referência.
+- Fundo em **montagem com cortes secos** (~0,4–0,6 s): a `<img>` real do hero fica por baixo e uma camada decorativa alterna entre a foto do hero (3 enquadramentos) e as 6 fotos do portfólio (CSS background). Para com `prefers-reduced-motion`.
+- Título cinza #A9A9A9 em 3 linhas (a digitação faz o papel da 3ª linha); parágrafo #BDBDBD justificado à direita, com ~26,8vw, alinhado ao topo do título; botões empilhados embaixo dele; "Veja mais" centralizado na base.
+
 ## Desvios e motivos
 
 - **FAQ, formulário, cookie banner, links legais, mosaico de 10 imagens**: omitidos, porque não há conteúdo da Emily (o mosaico exigiria duplicar imagens no HTML e mudar a contagem do contrato).

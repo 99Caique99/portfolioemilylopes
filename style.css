@@ -111,30 +111,32 @@ body.menu-aberto .cabecalho{color:var(--texto)}
 /* ---------- Seções escuras/claras ---------- */
 .claro{background:var(--claro);color:var(--tinta);position:relative;z-index:3}
 
-/* ---------- Hero: mídia em tela cheia, título cinza à esquerda, texto justificado à direita ---------- */
-.hero{position:relative;height:100svh;min-height:560px;display:flex;align-items:flex-end;overflow:hidden;z-index:3;background:var(--escuro)}
+/* ---------- Hero: fixo (sticky), montagem com cortes secos, texto cinza na base ----------
+   medido no vídeo (1344px): título #A9A9A9 caixa alta, entrelinha .92, margem 4,6vw;
+   parágrafo à direita com ~360px (26,8vw), alinhado ao topo do título, justificado, #BDBDBD */
+.hero{position:sticky;top:0;height:100svh;min-height:560px;display:flex;align-items:flex-end;overflow:hidden;z-index:2;background:var(--escuro)}
 .hero__midia{position:absolute;inset:0}
-.hero__midia img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.hero__midia::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,.18) 45%,rgba(0,0,0,.42) 100%)}
-/* medido no vídeo (1344px): título cinza #A8AAAA ≈4,45vw, entrelinha .92, margem 4,6vw;
-   texto à direita com 26,8vw de largura, alinhado ao topo do título, justificado, #A3A6A5 */
-.hero__conteudo{position:relative;padding-top:7rem;padding-bottom:clamp(3rem,9vh,6rem)}
-.hero__rotulo{font-size:var(--fs-mini);font-weight:500;color:#A3A6A5;margin-bottom:.9rem}
-.hero__grade{display:grid;grid-template-columns:1fr 26.8vw;gap:clamp(2rem,6vw,6rem);align-items:start}
-.hero__titulo{font-size:clamp(2.6rem,5.6vw,6.5rem);font-weight:800;line-height:.92;color:#A8AAAA}
-.hero__lado{padding-top:.15rem}
-.hero__intro{text-align:justify;color:#A3A6A5;font-size:clamp(.875rem,1.12vw,1.1rem);line-height:1.35}
-.hero__digitacao{margin-top:1rem;font-family:var(--f-display);font-weight:800;font-stretch:calc(var(--larg) * 1%);text-transform:uppercase;font-size:var(--fs-mini);color:#A3A6A5;min-height:1.4em}
-.hero__digitacao::after{content:"|";margin-left:2px;animation:piscar 1s steps(1) infinite}
+.hero__midia img,.hero__montagem{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.hero__montagem{background:var(--corte,none) var(--pos,50% 30%)/cover no-repeat;transform:scale(var(--zoom,1));filter:saturate(.55) brightness(.8)}
+.hero__midia::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.45) 100%)}
+.hero__conteudo{position:relative;padding-top:7rem;padding-bottom:clamp(4rem,12vh,7.5rem)}
+.hero__rotulo{font-size:var(--fs-mini);font-weight:500;color:#BDBDBD;margin-bottom:.9rem}
+.hero__grade{display:grid;grid-template-columns:minmax(0,1fr) 26.8vw;gap:clamp(2rem,6vw,6rem);align-items:end}
+.hero__titulo{font-size:clamp(2.4rem,4.8vw,5.6rem);font-weight:800;line-height:.92;color:#A9A9A9}
+.hero__digitacao{font-family:var(--f-display);font-weight:800;font-stretch:calc(var(--larg) * 1%);text-transform:uppercase;font-size:clamp(2.4rem,4.8vw,5.6rem);line-height:.92;color:#A9A9A9;min-height:1.84em}
+.hero__digitacao::after{content:"|";font-weight:400;margin-left:.05em;animation:piscar 1s steps(1) infinite}
 @keyframes piscar{50%{opacity:0}}
-.hero__botoes{display:flex;gap:var(--gap);margin-top:clamp(1.5rem,2.6vw,2.25rem)}
-.hero .botao{width:clamp(180px,15vw,260px)}
-.hero__rolagem{position:absolute;right:var(--margem);bottom:clamp(2rem,4vw,3.5rem);font-size:var(--fs-mini);font-weight:500;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:.6rem}
-.hero__rolagem::after{content:"";width:1px;height:2.2rem;background:currentColor;transform-origin:top;animation:descer 2s var(--ease) infinite}
+.hero__lado{align-self:start;padding-top:calc(var(--fs-mini) * 1.45 + .9rem)}
+.hero__intro{text-align:justify;color:#BDBDBD;font-size:clamp(.875rem,1.12vw,1.1rem);line-height:1.35}
+.hero__botoes{display:flex;flex-direction:column;gap:var(--gap);margin-top:clamp(1.5rem,2.6vw,2.25rem)}
+.hero .botao{width:100%}
+.hero__rolagem{position:absolute;left:50%;transform:translateX(-50%);bottom:1.5rem;font-size:var(--fs-mini);font-weight:500;color:#BDBDBD;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.js .carregado .hero__rolagem{transform:translateX(-50%)}
+.hero__rolagem::after{content:"";width:1px;height:2.5rem;background:currentColor;transform-origin:top;animation:descer 2s var(--ease) infinite}
 @keyframes descer{0%{transform:scaleY(0)}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
 /* ---------- Letreiro (faixa de logos) ---------- */
-.letreiro{position:relative;z-index:3;background:#222;overflow:hidden;padding-block:clamp(2.5rem,4.5vw,4rem)}
+.letreiro{position:relative;z-index:3;background:#232323;overflow:hidden;height:clamp(110px,11vw,160px);display:flex;align-items:center}
 .letreiro__trilho{display:flex;align-items:center;width:max-content;gap:clamp(4rem,10vw,9rem);animation:letreiro 50s linear infinite;font-family:var(--f-display);font-weight:800;font-stretch:calc(var(--larg) * 1%);text-transform:uppercase;font-size:clamp(1rem,1.6vw,1.5rem);white-space:nowrap;color:#fff}
 .letreiro__sep{display:none}
 @keyframes letreiro{to{transform:translateX(-50%)}}
@@ -265,9 +267,10 @@ body.menu-aberto .cabecalho{color:var(--texto)}
 @media (max-width:1023px){
   .cabecalho__nav{display:none}
   .cabecalho__menu{display:block}
-  .hero__grade{grid-template-columns:1fr}
-  .hero__lado{max-width:26rem}
-  .hero__titulo{font-size:clamp(2.8rem,9vw,5rem)}
+  .hero__grade{grid-template-columns:minmax(0,1fr)}
+  .hero__lado{max-width:26rem;padding-top:0;margin-top:1.5rem}
+  .hero__titulo,.hero__digitacao{font-size:clamp(2.8rem,9vw,5rem)}
+  .hero__rolagem{display:none}
   .ficha{grid-template-columns:repeat(3,1fr);row-gap:1.5rem}
   .servicos{display:grid;grid-template-columns:1fr 1fr;height:auto}
   .servico{min-height:300px}
@@ -279,7 +282,7 @@ body.menu-aberto .cabecalho{color:var(--texto)}
 }
 @media (max-width:767px){
   :root{--larg:112}
-  .hero__titulo{font-size:clamp(2.8rem,14vw,4.5rem)}
+  .hero__titulo,.hero__digitacao{font-size:clamp(1.9rem,9.6vw,4rem)}
   .hero__botoes,.contato__botoes{flex-direction:column}
   .botao,.contato__botoes .botao{width:100%}
   .hero__rolagem{display:none}
