@@ -503,6 +503,8 @@ if (livro) {
       f.classList.toggle('topo', k === atual);
       f.classList.toggle('topo-esq', k === atual - 1);
       f.style.zIndex = virada ? k + 1 : folhas.length - k;
+      // profundidade real: a folha de cima fica 1px à frente da de baixo (evita páginas piscando/atravessando)
+      f.style.setProperty('--z', `${((virada ? -(k + 1) : folhas.length - k) * 1).toFixed(1)}px`);
       if (simples) f.inert = virada;
     });
     livro.classList.toggle('fechado', atual === 0 || (!simples && atual >= folhas.length));

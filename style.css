@@ -390,8 +390,10 @@ body.menu-aberto .cabecalho{color:#fff}
 .book__livro.fechado{--x:-25%}
 .book__livro:focus-visible{outline:1px solid var(--ouro);outline-offset:16px}
 /* entrada: o livro chega fechado, de longe, girando no ar, e pousa */
-.js .book:not(.entrou) .book__livro{transform:translate3d(0,38%,-600px) rotateX(62deg) rotateZ(-14deg) translateX(var(--x));opacity:0}
-.js .book .book__livro{transition:transform 2.2s cubic-bezier(.16,1,.3,1),opacity 1.2s var(--ease)}
+.js .book:not(.entrou) .book__livro{transform:translate3d(0,38%,-600px) rotateX(62deg) rotateZ(-14deg) translateX(var(--x))}
+.js .book:not(.entrou) .book__palco{opacity:0}
+.js .book .book__palco{transition:opacity 1.2s var(--ease)}
+.js .book .book__livro{transition:transform 2.2s cubic-bezier(.16,1,.3,1)}
 .js .book.aberto .book__livro{transition:transform 1.4s cubic-bezier(.645,.045,.355,1)}
 /* sombra no "chão" */
 .book__sombra{position:absolute;left:8%;right:8%;bottom:-9%;height:14%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(14px);transform:translateZ(-2px);transition:opacity 1.4s}
@@ -399,11 +401,10 @@ body.menu-aberto .cabecalho{color:#fff}
 .book__borda{position:absolute;top:1.2%;bottom:1.2%;width:var(--esp,0px);background:repeating-linear-gradient(90deg,#E9E2D5 0 1px,#CFC6B6 1px 2px);transition:width .9s var(--ease);transform:translateZ(-1px)}
 .book__borda--dir{left:100%;border-radius:0 3px 3px 0}
 .book__borda--esq{right:100%;border-radius:3px 0 0 3px}
-.book__folha{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.25s cubic-bezier(.645,.045,.355,1);cursor:pointer}
-.book__folha.virada{transform:rotateY(-180deg)}
+.book__folha{--r:0deg;--z:0px;position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(var(--r)) translateZ(var(--z));transition:transform 1.25s cubic-bezier(.645,.045,.355,1);cursor:pointer;will-change:transform}
+.book__folha.virada{--r:-180deg}
 /* a página do topo levanta um pouco o canto no hover */
-.book__folha.topo:not(.virada):hover{transform:rotateY(-9deg)}
-.book__folha.topo-esq.virada:hover{transform:rotateY(-171deg)}
+@media (hover:hover){.book__folha.topo:not(.virada):hover{--r:-9deg}.book__folha.topo-esq.virada:hover{--r:-171deg}}
 .book__face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--papel);background-image:radial-gradient(rgba(120,100,70,.06) 1px,transparent 1px),linear-gradient(180deg,#F7F3EC,#EFE8DC);background-size:3px 3px,100% 100%;padding:9% 9% 7%;display:flex;flex-direction:column;overflow:hidden;border-radius:0 4px 4px 0}
 .book__face--verso{transform:rotateY(180deg);border-radius:4px 0 0 4px}
 /* dobra central */
@@ -442,7 +443,7 @@ body.menu-aberto .cabecalho{color:#fff}
 .book--simples .book__livro.fechado{--x:0%}
 .book--simples .book__folha{left:0;width:100%}
 .book--simples .book__borda--esq{display:none}
-.book--simples .book__folha.virada{pointer-events:none;transform:rotateY(-180deg);opacity:0;transition:transform 1.1s cubic-bezier(.645,.045,.355,1),opacity .2s linear .8s}
+.book--simples .book__folha.virada{pointer-events:none;visibility:hidden;transition:transform 1.1s cubic-bezier(.645,.045,.355,1),visibility 0s linear 1.1s}
 
 /* ---------- 5. Responsivo ---------- */
 @media (max-width:1023px){
@@ -502,7 +503,8 @@ body.menu-aberto .cabecalho{color:#fff}
   .js .rodape__marca{clip-path:none}
   .calor{display:none}
   .manifesto__foto,.fundo-parallax__foto{transform:none!important}
-  .book__livro{transform:none!important;opacity:1!important}
+  .book__livro{transform:none!important}
+  .book__palco{opacity:1!important}
   .book__controles{opacity:1;transform:none}
   .portfolio__cabeca{position:relative;top:0;padding-bottom:0}
   .cilindro{height:auto;margin-top:2rem;perspective:none;cursor:auto}
