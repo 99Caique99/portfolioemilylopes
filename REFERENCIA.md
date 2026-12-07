@@ -90,3 +90,10 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 ## v6 — botão de WhatsApp (07/12)
 - No contato, o número "+55 21 99047-5681" virou o botão "Chamar no WhatsApp" (mesmo link wa.me, nova aba), a pedido do Caíque. Desvio aprovado no verify.
 - Botões de WhatsApp e Instagram (07/12): preto #0E0E0E com dourado #D4AF6A, hover inverte. Instagram virou botão com ícone mantendo o texto "@emilylopes_q".
+- Book de fotos v7: capa de couro com logo em dourado e moldura, guarda com monograma, páginas de papel com fotos emolduradas, espessura das páginas, sombreado ao virar, brilho dourado; entrada: o livro chega de longe girando, pousa fechado e a capa abre sozinha.
+- Alinhamento: card de contato e botões centralizados, manifesto centralizado, ficha centralizada, texto do portfólio centralizado; no celular, painel do contato e cards das obras centralizados.
+- Galeria 3D: giro desacoplado da rolagem da página; arrastar com inércia e encaixe na foto mais próxima; setas visíveis (desktop), teclado, clique na foto lateral traz para a frente; gira sozinho devagar só após 3,5 s sem interação.
+- Fundo em parallax atrás do book: fotoensaio4 em sépia escuro, com vinheta, para combinar com o couro e o dourado.
+- Correção da animação do book (desktop): cada folha ganha profundidade própria (translateZ de 1px por folha) para não haver páginas coplanares piscando/atravessando na GPU; a opacidade da entrada saiu do elemento 3D (opacity < 1 achata o preserve-3d) e foi para o palco; hover do canto só em dispositivos com hover.
+- Fluidez: fundos em parallax agora são absolutos dentro da seção (sem position:fixed + clip-path) e a foto é pré-filtrada num canvas (sem filtro CSS a cada quadro); no book só as folhas vizinhas ficam visíveis/compostas, sem box-shadow nem texturas por página, brilho sem blur. Virada passou de ~20 para ~60 quadros/s no teste.
+- Galeria 3D: cards esmaecem antes de ficar de lado (sumiu a "linha" na borda da tela).

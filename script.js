@@ -167,7 +167,37 @@ if (frase && !reduzMovimento) {
   });
 }
 
-/* ---------- Fundos em parallax (manifesto e Social Media): a foto anda a ~18% da velocidade do texto ---------- */
+/* ---------- Fotos de fundo pré-filtradas num canvas (filtro CSS numa camada grande em movimento pesa a cada quadro) ---------- */
+{
+  const temFiltro = 'filter' in (document.createElement('canvas').getContext('2d') || {});
+  if (temFiltro) document.querySelectorAll('.manifesto__foto, .fundo-parallax__foto').forEach(el => {
+    const cs = getComputedStyle(el);
+    const url = (cs.backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1];
+    if (!url) return;
+    const filtro = cs.filter, pos = cs.backgroundPosition.split(' ').map(v => parseFloat(v) / 100);
+    const img = new Image();
+    img.decoding = 'async';
+    const tela = document.createElement('canvas');
+    tela.className = 'fundo-canvas';
+    const desenhar = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h || !img.naturalWidth) return;
+      tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
+      const ctx = tela.getContext('2d');
+      const esc = Math.max(tela.width / img.naturalWidth, tela.height / img.naturalHeight);
+      const dw = img.naturalWidth * esc, dh = img.naturalHeight * esc;
+      ctx.filter = filtro;
+      ctx.drawImage(img, (tela.width - dw) * (pos[0] || .5), (tela.height - dh) * (pos[1] ?? .5), dw, dh);
+      if (!tela.isConnected) { el.prepend(tela); el.classList.add('pre-filtrada'); }
+    };
+    img.onload = desenhar;
+    img.src = url;
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(desenhar, 200); });
+  });
+}
+
+/* ---------- Fundos em parallax (manifesto, Social Media e book): a foto anda a ~70% da velocidade do texto ---------- */
 if (!reduzMovimento) {
   document.querySelectorAll('.manifesto__foto, .fundo-parallax__foto').forEach(foto => {
     const secao = foto.closest('.manifesto, .fundo-parallax');
@@ -175,7 +205,7 @@ if (!reduzMovimento) {
       const r = secao.getBoundingClientRect();
       if (r.bottom < -50 || r.top > innerHeight + 50) return;
       const centro = r.top + r.height / 2 - innerHeight / 2;
-      foto.style.transform = `translate3d(0, ${(centro * .18).toFixed(1)}px, 0)`;
+      foto.style.transform = `translate3d(0, ${(centro * -.3).toFixed(1)}px, 0)`; // a foto anda mais devagar que a página
     });
   });
 }
@@ -296,26 +326,68 @@ if (cilindro && !reduzMovimento) {
     cards.forEach((c, i) => {
       const dy = formas[i % formas.length][2] * alturaArea * .6 + Math.sin(t / 2200 + fase[i]) * 10;
       const ang = ((i * passo + giro) % 360 + 540) % 360 - 180;
-      c.style.visibility = Math.abs(ang) > 80 ? 'hidden' : 'visible';
+      const a = Math.abs(ang);
+      c.style.visibility = a > 72 ? 'hidden' : 'visible';
+      c.style.opacity = a < 48 ? 1 : Math.max(0, 1 - (a - 48) / 24).toFixed(3);
       c.style.transform = `translateY(calc(-50% + ${dy.toFixed(1)}px)) rotateY(${ang.toFixed(2)}deg) translateZ(${-raio}px)`;
     });
   };
   medir(); addEventListener('resize', medir);
 
-  let giro = 0, extra = 0, arrastando = false, xAnt = 0, ultimoY = scrollY, visivel = false, entrou = false;
+  // Interação: arrastar com inércia e encaixe na foto mais próxima, setas, teclado e clique na foto lateral.
+  // O giro não depende mais da rolagem da página; gira sozinho bem devagar só quando ninguém está mexendo.
+  let giro = 0, alvo = null, vel = 0, arrastando = false, moveu = false, xAnt = 0, tAnt = 0, visivel = false, entrou = false, ocioso = 0;
+  const encaixar = g => Math.round(g / passo) * passo;
+  const mexeu = () => { ocioso = performance.now(); };
   new IntersectionObserver(([e]) => {
     visivel = e.isIntersecting;
-    if (visivel && !entrou) { entrou = true; cilindro.classList.add('visivel'); extra = 1.2; } // entra girando um pouco mais rápido e desacelera
+    if (visivel && !entrou) { entrou = true; cilindro.classList.add('visivel'); alvo = encaixar(giro) - passo * 2; mexeu(); } // entra girando duas fotos e encaixa
   }, { threshold: .15 }).observe(cilindro);
-  aoRolar.push(() => { extra += (scrollY - ultimoY) * .004; ultimoY = scrollY; });
-  cilindro.addEventListener('pointerdown', e => { arrastando = true; xAnt = e.clientX; cilindro.classList.add('arrastando'); cilindro.setPointerCapture(e.pointerId); });
-  cilindro.addEventListener('pointermove', e => { if (!arrastando) return; const dx = e.clientX - xAnt; giro += dx * .09; extra = dx * .015; xAnt = e.clientX; });
-  const soltar = () => { arrastando = false; cilindro.classList.remove('arrastando'); };
-  cilindro.addEventListener('pointerup', soltar); cilindro.addEventListener('pointercancel', soltar);
+  cilindro.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    arrastando = true; moveu = false; xAnt = e.clientX; tAnt = performance.now(); vel = 0; alvo = null; mexeu();
+  });
+  addEventListener('pointermove', e => {
+    if (!arrastando) return;
+    const dx = e.clientX - xAnt, agora = performance.now();
+    if (!moveu && Math.abs(dx) < 4) return;
+    if (!moveu) { moveu = true; cilindro.classList.add('arrastando'); }
+    const d = dx * (180 / (Math.PI * raio)) * 1.1; // o card acompanha o dedo
+    giro += d;
+    vel = d / Math.max(8, agora - tAnt) * 16;
+    xAnt = e.clientX; tAnt = agora; mexeu();
+  });
+  const soltar = () => {
+    if (!arrastando) return;
+    arrastando = false; cilindro.classList.remove('arrastando');
+    if (moveu) alvo = encaixar(giro + vel * 12); // inércia projetada e encaixe
+    mexeu();
+  };
+  addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+  // clique numa foto lateral traz ela para a frente
+  cards.forEach((c, i) => c.addEventListener('click', e => {
+    if (moveu) { e.preventDefault(); return; }
+    const ang = ((i * passo + giro) % 360 + 540) % 360 - 180;
+    if (Math.abs(ang) > passo / 2) { alvo = encaixar(giro - ang); mexeu(); }
+  }));
+  const passar = dir => { alvo = encaixar(alvo ?? giro) - dir * passo; mexeu(); };
+  document.querySelector('[data-cilindro-anterior]')?.addEventListener('click', () => passar(-1));
+  document.querySelector('[data-cilindro-proxima]')?.addEventListener('click', () => passar(1));
+  cilindro.tabIndex = 0;
+  cilindro.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); passar(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); passar(-1); }
+  });
+  cilindro.addEventListener('mouseenter', mexeu);
+  cilindro.addEventListener('mousemove', mexeu);
   const quadro = t => {
     if (visivel) {
-      if (!arrastando) giro += .018 + extra;
-      extra *= .95;
+      if (!arrastando) {
+        if (alvo !== null) {
+          giro += (alvo - giro) * .07;
+          if (Math.abs(alvo - giro) < .01) { giro = alvo; alvo = null; }
+        } else if (t - ocioso > 3500) giro -= .012; // gira sozinho, devagar, quando ninguém mexe
+      }
       posicionar(giro, t);
     }
     requestAnimationFrame(quadro);
@@ -398,7 +470,7 @@ if (tela && ponteiroFino && !reduzMovimento) {
 
 
 
-/* ---------- Book de fotos: livro que folheia com todas as fotos do site ---------- */
+/* ---------- Book de fotos: livro de couro que chega girando, pousa e abre sozinho ---------- */
 const livro = document.querySelector('[data-book]');
 if (livro) {
   const blocoBook = livro.closest('.book');
@@ -409,17 +481,23 @@ if (livro) {
   const fotosBook = [...document.querySelectorAll('main img')].filter(i => !i.closest('[data-book]')).map(i => ({ src: i.getAttribute('src'), alt: i.getAttribute('alt') || '' }))
     .filter(f => !vistas.has(f.src) && vistas.add(f.src));
   const total = fotosBook.length;
-  let folhas = [], atual = 0, simples = null, arrastou = false;
-  const face = (f, n, verso) => {
+  const z = n => String(n).padStart(2, '0');
+  let folhas = [], atual = 0, simples = null, arrastou = false, bordaEsq, bordaDir;
+  const face = (f, verso) => {
     const d = document.createElement('div');
     d.className = 'book__face' + (verso ? ' book__face--verso' : '');
-    if (!f) { d.classList.add('book__capa'); d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<span class="marca">Emily Lopes</span>'; return d; }
+    if (f.tipo === 'capa') { d.classList.add('book__capa'); d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<span class="moldura"></span><span class="marca">Emily Lopes</span><span class="filete"></span>'; return d; }
+    if (f.tipo === 'guarda') { d.classList.add('book__guarda'); d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<span class="monograma">EL</span>'; return d; }
+    if (f.tipo === 'contracapa') { d.classList.add('book__contracapa'); d.setAttribute('aria-hidden', 'true'); return d; }
+    const moldura = document.createElement('div');
+    moldura.className = 'book__foto';
     const img = document.createElement('img');
     img.src = f.src; img.alt = f.alt; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+    moldura.appendChild(img);
     const num = document.createElement('span');
     num.className = 'book__num'; num.setAttribute('aria-hidden', 'true');
-    num.textContent = `${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-    d.append(img, num);
+    num.textContent = `${z(f.n)} / ${z(total)}`;
+    d.append(moldura, num);
     return d;
   };
   function montar() {
@@ -427,15 +505,19 @@ if (livro) {
     if (modo === simples) return;
     simples = modo;
     blocoBook.classList.toggle('book--simples', simples);
-    livro.innerHTML = '';
-    const faces = [null, ...fotosBook]; // capa + fotos
+    livro.innerHTML = '<div class="book__sombra" aria-hidden="true"></div><div class="book__borda book__borda--esq" aria-hidden="true"></div><div class="book__borda book__borda--dir" aria-hidden="true"></div>';
+    bordaEsq = livro.querySelector('.book__borda--esq'); bordaDir = livro.querySelector('.book__borda--dir');
+    const fotos = fotosBook.map((f, i) => ({ ...f, n: i + 1 }));
+    let faces = simples ? [{ tipo: 'capa' }, ...fotos] : [{ tipo: 'capa' }, { tipo: 'guarda' }, ...fotos];
+    if (!simples && faces.length % 2) faces.push({ tipo: 'contracapa' });
     folhas = [];
     const passo = simples ? 1 : 2;
     for (let i = 0; i < faces.length; i += passo) {
       const folha = document.createElement('div');
       folha.className = 'book__folha';
-      folha.append(face(faces[i], i, false));
-      if (!simples && i + 1 < faces.length) folha.append(face(faces[i + 1], i + 1, true));
+      folha.dataset.primeira = faces[i].n || 0;
+      folha.append(face(faces[i], false));
+      if (!simples && faces[i + 1]) folha.append(face(faces[i + 1], true));
       livro.appendChild(folha);
       folhas.push(folha);
     }
@@ -443,24 +525,45 @@ if (livro) {
     atual = Math.min(atual, folhas.length);
     atualizar();
   }
-  function atualizar() {
+  function atualizar(anterior) {
     folhas.forEach((f, k) => {
       const virada = k < atual;
+      if (anterior !== undefined && f.classList.contains('virada') !== virada) {
+        f.classList.add('virando'); setTimeout(() => f.classList.remove('virando'), 1000);
+      }
       f.classList.toggle('virada', virada);
-      // as viradas empilham à esquerda, as outras à direita
+      f.classList.toggle('topo', k === atual);
+      f.classList.toggle('topo-esq', k === atual - 1);
+      // só mantém na tela as folhas vizinhas da página aberta (as outras ficam escondidas debaixo)
+      const perto = k >= atual - 2 && k <= atual + 1;
+      f.classList.toggle('perto', perto);
+      if (perto) f.classList.remove('longe'); else setTimeout(() => { if (!f.classList.contains('perto')) f.classList.add('longe'); }, 1050);
+      if (perto) f.querySelectorAll('img[loading="lazy"]').forEach(im => { im.loading = 'eager'; });
       f.style.zIndex = virada ? k + 1 : folhas.length - k;
-      f.querySelectorAll('img').forEach(im => { im.closest('.book__face').inert = simples ? virada : false; });
+      // profundidade real: a folha de cima fica 1px à frente da de baixo (evita páginas piscando/atravessando)
+      f.style.setProperty('--z', `${((virada ? -(k + 1) : folhas.length - k) * 1).toFixed(1)}px`);
+      if (simples) f.inert = virada;
     });
+    livro.classList.toggle('fechado', atual === 0 || (!simples && atual >= folhas.length));
+    // espessura das páginas de cada lado
+    const n = folhas.length;
+    bordaEsq.style.setProperty('--esp', `${atual ? Math.min(10, 2 + atual * .7) : 0}px`);
+    bordaDir.style.setProperty('--esp', `${atual < n ? Math.min(10, 2 + (n - atual) * .7) : 0}px`);
     btnAnt.disabled = atual === 0;
     btnProx.disabled = atual >= (simples ? folhas.length - 1 : folhas.length);
-    const z = n => String(n).padStart(2, '0');
-    const esq = atual * 2 - 1, dir = Math.min(total, atual * 2);
-    contador.textContent = simples ? `${z(atual)} / ${z(total)}` : atual === 0 ? `— / ${z(total)}` : esq >= total ? `${z(total)} / ${z(total)}` : `${z(esq)}–${z(dir)} / ${z(total)}`;
+    if (simples) contador.textContent = atual === 0 ? `— / ${z(total)}` : `${z(atual)} / ${z(total)}`;
+    else {
+      const esq = folhas[atual - 1]?.querySelector('.book__face--verso .book__num');
+      const dir = folhas[atual]?.querySelector('.book__face:not(.book__face--verso) .book__num');
+      const nums = [esq, dir].filter(Boolean).map(x => x.textContent.split(' ')[0]);
+      contador.textContent = nums.length ? `${nums.join('–')} / ${z(total)}` : `— / ${z(total)}`;
+    }
   }
   function ir(k) {
     const max = simples ? folhas.length - 1 : folhas.length;
+    const ant = atual;
     atual = limitar(k, 0, max);
-    atualizar();
+    if (atual !== ant) atualizar(ant);
   }
   btnAnt.addEventListener('click', () => ir(atual - 1));
   btnProx.addEventListener('click', () => ir(atual + 1));
@@ -478,12 +581,10 @@ if (livro) {
   }, true);
   addEventListener('resize', montar);
   montar();
-  // ao aparecer, o livro abre sozinho a capa
-  if (!reduzMovimento) new IntersectionObserver(([e], o) => {
-    if (!e.isIntersecting) return;
-    o.disconnect();
-    setTimeout(() => { if (atual === 0) ir(1); }, 700);
-  }, { threshold: .5 }).observe(livro);
+  // entrada: chega girando, pousa fechado e a capa abre sozinha
+  const abrir = () => { blocoBook.classList.add('entrou'); setTimeout(() => { blocoBook.classList.add('aberto'); if (atual === 0) ir(1); }, reduzMovimento ? 0 : 2300); };
+  if (reduzMovimento) blocoBook.classList.add('entrou', 'aberto');
+  else new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); abrir(); } }, { threshold: .35 }).observe(blocoBook.querySelector('.book__palco'));
 }
 
 /* ---------- Efeitos extras (v5) ---------- */

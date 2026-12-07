@@ -258,6 +258,11 @@
       </article>
     </div>
   </div>
+  <div class="cilindro__controles">
+    <button type="button" class="cilindro__botao" data-cilindro-anterior aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    <span class="cilindro__dica" aria-hidden="true"><i></i></span>
+    <button type="button" class="cilindro__botao" data-cilindro-proxima aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  </div>
   <div class="container portfolio__pe">
     <p class="portfolio__texto revela">Uma curadoria com os meus melhores cliques e ensaios fotográficos.</p>
   </div>
@@ -265,17 +270,18 @@
 </section>
 
   <!-- Book de fotos: livro que folheia com todas as fotos (pedido do Caíque; páginas montadas no script.js a partir das fotos do site) -->
-<div class="book escuro">
+<div class="book escuro fundo-parallax">
+    <div class="fundo-parallax__foto fundo-parallax__foto--book" aria-hidden="true"></div>
     <div class="container">
       <h3 class="titulo titulo--h3 titulo--centro" id="book-titulo">
         <span class="linha"><span class="linha__in">Book de</span></span>
         <span class="linha"><span class="linha__in">Fotos</span></span>
       </h3>
     </div>
-    <div class="book__palco revela">
+    <div class="book__palco">
       <div class="book__livro" data-book tabindex="0" role="group" aria-labelledby="book-titulo"></div>
     </div>
-    <div class="book__controles revela">
+    <div class="book__controles">
       <button type="button" class="book__botao" data-book-anterior aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <span class="book__contador" aria-hidden="true"></span>
       <button type="button" class="book__botao" data-book-proxima aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
