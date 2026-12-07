@@ -212,11 +212,11 @@ body.menu-aberto .cabecalho{color:#fff}
 .servico.aberto .servico__foto{filter:brightness(.7)}
 .servico.aberto .servico__titulo{left:1.5rem;top:1.5rem;transform:none;width:calc(100% - 3rem);text-align:left}
 .servico.aberto .servico__texto{opacity:1;filter:none;transition-delay:.25s}
-.js .servico{transform:translateY(160px) scale(.94);opacity:0;transition:flex-grow .6s var(--ease-io),transform .9s var(--ease),opacity .9s var(--ease)}
-.js .servicos.visivel .servico{transform:none;opacity:1}
-.js .servicos.visivel .servico:nth-child(2){transition-delay:0s,.12s,.12s}
-.js .servicos.visivel .servico:nth-child(3){transition-delay:0s,.24s,.24s}
-.js .servicos.visivel .servico:nth-child(4){transition-delay:0s,.36s,.36s}
+.js .servico{transform:translate3d(0,90px,0);opacity:0;clip-path:inset(100% 0 0 0 round var(--raio-card));transition:flex-grow .6s var(--ease-io),transform 1.1s var(--ease),opacity .9s var(--ease),clip-path 1.3s var(--ease-io)}
+.js .servicos.visivel .servico{transform:none;opacity:1;clip-path:inset(0 0 0 0 round var(--raio-card))}
+.js .servicos.visivel .servico:nth-child(2){transition-delay:0s,.12s,.12s,.12s}
+.js .servicos.visivel .servico:nth-child(3){transition-delay:0s,.24s,.24s,.24s}
+.js .servicos.visivel .servico:nth-child(4){transition-delay:0s,.36s,.36s,.36s}
 
 /* ---------- 4.6 Obras ---------- */
 .obras-bloco{padding-block:var(--section-y)}
@@ -300,38 +300,44 @@ body.menu-aberto .cabecalho{color:#fff}
 .rodape__base p a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- 3.2 Entradas (mais dinâmicas, pedido do Caíque) ---------- */
-/* Títulos: cada linha sobe, gira de leve e sai do desfoque conforme a rolagem (--b vai de 1 a 0) */
-.js .linha__in{filter:blur(calc(var(--b,1) * 8px));opacity:calc(1 - var(--b,1));transform:translateY(calc(var(--b,1) * 70%)) rotate(calc(var(--b,1) * 5deg)) scale(calc(1 - var(--b,1) * .06));transform-origin:0 100%}
+/* Títulos: cada linha sobe de dentro de uma máscara conforme a rolagem (--b vai de 1 a 0); sem girar nem esticar */
+main .linha{overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.js .linha__in{transform:translate3d(0,calc(var(--b,1) * 115%),0)}
 .titulo--centro .linha__in{transform-origin:50% 100%}
 /* Hero: a foto abre de baixo para cima com zoom, depois as linhas sobem de dentro da máscara */
 .js .hero__midia{clip-path:inset(100% 0 0 0);transition:clip-path 1.5s var(--ease-io) .1s}
 .js .hero__midia img{scale:1.3;transition:scale 2.4s var(--ease) .1s}
 .js .carregado .hero__midia{clip-path:inset(0 0 0 0)}
 .js .carregado .hero__midia img{scale:1}
-.js .hero .linha__in{filter:none;opacity:1;transform:translateY(110%) rotate(6deg);transform-origin:0 100%;transition:transform 1.3s var(--ease) .75s}
+.js .hero .linha__in{transform:translateY(115%);transform-origin:0 100%;transition:transform 1.3s var(--ease) .75s}
 .js .hero .linha + .linha .linha__in{transition-delay:.87s}
 .js .carregado .hero .linha__in{transform:none}
 .js .hero__digitacao{opacity:0;transition:opacity .8s linear 1.2s}
 .js .carregado .hero__digitacao{opacity:1}
 .js .hero__rolagem{opacity:0;transition:opacity .8s linear 1.6s}
 .js .carregado .hero__rolagem{opacity:1}
-/* Blocos de texto: sobem 60px saindo do desfoque, em cascata (--d definido no JS) */
-.js .revela{opacity:0;filter:blur(4px);transform:translateY(60px);transition:opacity 1s var(--ease) var(--d,0s),filter 1s var(--ease) var(--d,0s),transform 1.2s var(--ease) var(--d,0s)}
-.js .revela.visivel{opacity:1;filter:none;transform:none}
+/* Blocos de texto: sobem de dentro de uma cortina, em cascata (--d no JS). Só transform, opacity e clip-path: nada distorce */
+.js .revela{opacity:0;clip-path:inset(0 0 100% 0);transform:translate3d(0,48px,0);transition:opacity .9s var(--ease) var(--d,0s),clip-path 1.25s var(--ease-io) var(--d,0s),transform 1.25s var(--ease) var(--d,0s)}
+.js .revela.visivel{opacity:1;clip-path:inset(-20% -20% -20% -20%);transform:none}
 .js .hero .revela{transition-delay:calc(1s + var(--d,0s))}
-/* Cards com foto: a moldura abre de baixo e a foto desce do zoom */
-.js .card-foto.revela{filter:none;transform:translateY(90px)}
+/* Rótulos pequenos: a linha se desenha da esquerda (ou do centro) para os lados */
+.js .rotulo.revela{transform:none;clip-path:inset(0 100% 0 0)}
+.js .rotulo--centro.revela{clip-path:inset(0 50% 0 50%)}
+.js .rotulo.revela.visivel{clip-path:inset(-20% -20% -20% -20%)}
+/* Cards com foto: a moldura abre como cortina (direção alterna) e a foto assenta do zoom, sempre proporcional */
+.js .card-foto.revela{clip-path:none;transform:translate3d(0,70px,0)}
 .js .card-foto.revela.visivel{transform:none}
-.js .card-foto.revela .card-foto__midia{clip-path:inset(100% 0 0 0);transition:clip-path 1.3s var(--ease-io) var(--d,0s)}
-.js .card-foto.revela .card-foto__midia img,.js .card-foto.revela .card-foto__midia video{scale:1.35;transition:scale 1.8s var(--ease) var(--d,0s),filter .5s var(--ease),transform .9s var(--ease)}
+.js .card-foto.revela .card-foto__midia{clip-path:inset(100% 0 0 0);transition:clip-path 1.4s var(--ease-io) var(--d,0s)}
+.js .card-foto.revela:nth-child(even) .card-foto__midia{clip-path:inset(0 0 100% 0)}
+.js .card-foto.revela .card-foto__midia img,.js .card-foto.revela .card-foto__midia video{scale:1.2;transition:scale 2s var(--ease) var(--d,0s),filter .5s var(--ease),transform .9s var(--ease)}
 .js .card-foto.revela.visivel .card-foto__midia{clip-path:inset(0 0 0 0)}
 .js .card-foto.revela.visivel .card-foto__midia img,.js .card-foto.revela.visivel .card-foto__midia video{scale:1}
-/* Ficha: números sobem com escala */
-.js .ficha__item.revela dd{display:inline-block;transform:translateY(50%) scale(.7);transform-origin:0 100%;transition:transform 1.2s var(--ease) var(--d,0s)}
-.js .ficha__item.revela.visivel dd{transform:none}
-/* Card de vidro do contato cresce */
-.js .vidro.revela{transform:translateY(80px) scale(.92)}
-.js .vidro.revela.visivel{transform:none}
+/* Ficha: cada item entra pela cortina e o número sobe de dentro da máscara */
+.js .ficha__item.revela dd{display:inline-block;transform:translate3d(0,60%,0);opacity:0;transition:transform 1.2s var(--ease) calc(var(--d,0s) + .15s),opacity .8s var(--ease) calc(var(--d,0s) + .15s)}
+.js .ficha__item.revela.visivel dd{transform:none;opacity:1}
+/* Card de vidro do contato abre do centro para as bordas */
+.js .vidro.revela{clip-path:inset(18% 22% 18% 22% round 12px);transform:translate3d(0,50px,0)}
+.js .vidro.revela.visivel{clip-path:inset(0 0 0 0 round 12px)}
 /* Galeria 3D: o anel entra de longe girando */
 .js .cilindro{opacity:0;scale:.75;transition:opacity 1.2s var(--ease),scale 1.6s var(--ease)}
 .js .cilindro.visivel{opacity:1;scale:1}
@@ -364,7 +370,6 @@ body.menu-aberto .cabecalho{color:#fff}
 /* Botões magnéticos */
 .magnetico{transition:transform .5s var(--ease),background-color .35s var(--ease),color .35s var(--ease)}
 /* Faixa das obras entorta com a velocidade da rolagem */
-.obras__trilho{transform:skewX(var(--skew,0deg));transition:transform .5s var(--ease)}
 /* Hero acompanha o mouse */
 .hero__midia{transform:translate3d(var(--hx,0px),var(--hy,0px),0) scale(1.04);transition:transform 1.2s var(--ease)}
 .hero__titulo{transform:translate3d(calc(var(--hx,0px) * -.4),calc(var(--hy,0px) * -.4),0);transition:transform 1.2s var(--ease)}
@@ -472,7 +477,7 @@ body.menu-aberto .cabecalho{color:#fff}
   .perfil__time{margin-top:5rem}
   .ficha{grid-template-columns:1fr 1fr}
   .servicos{flex-direction:column;height:auto}
-  .servico{flex:none;height:120px;transition:height .6s var(--ease-io),transform .9s var(--ease),opacity .9s var(--ease)}
+  .servico{flex:none;height:120px;transition:height .6s var(--ease-io),transform 1.1s var(--ease),opacity .9s var(--ease),clip-path 1.3s var(--ease-io)}
   .servico.aberto{height:300px}
   .servico__titulo{top:calc(50% - .5em)}
   .filtro{width:auto;flex:1}
@@ -501,7 +506,7 @@ body.menu-aberto .cabecalho{color:#fff}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
-  .js .linha__in,.js .revela,.js .servico,.js .ficha__item dd{filter:none!important;opacity:1!important;transform:none!important}
+  .js .linha__in,.js .revela,.js .servico,.js .ficha__item dd{filter:none!important;opacity:1!important;transform:none!important;clip-path:none!important}
   .js .hero__midia,.js .card-foto__midia,.js .contato__foto i{clip-path:none!important}
   .js .cilindro,.js .hero__midia img,.js .card-foto__midia img{opacity:1!important;scale:1!important}
   .js .hero__digitacao,.js .hero__rolagem{opacity:1!important}
