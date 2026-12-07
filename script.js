@@ -384,6 +384,104 @@ if (tela && ponteiroFino && !reduzMovimento) {
   }
 }
 
+
+/* ---------- Efeitos extras (v5) ---------- */
+if (ponteiroFino && !reduzMovimento) {
+  // Cursor próprio (decorativo)
+  const cursor = document.createElement('div');
+  cursor.className = 'cursor oculto';
+  cursor.setAttribute('aria-hidden', 'true');
+  cursor.innerHTML = '<div class="cursor__anel"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div><div class="cursor__ponto"></div>';
+  document.body.appendChild(cursor);
+  raiz.classList.add('cursor-ativo');
+  const ponto = cursor.querySelector('.cursor__ponto'), anel = cursor.querySelector('.cursor__anel');
+  let mx = innerWidth / 2, my = innerHeight / 2, ax = mx, ay = my;
+  addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.classList.remove('oculto');
+    const alvo = e.target.closest ? e.target : null;
+    const foto = alvo && alvo.closest('.card-foto, .servico, .projeto-decor');
+    const link = alvo && alvo.closest('a, button');
+    cursor.classList.toggle('cursor--foto', !!foto && !link);
+    cursor.classList.toggle('cursor--link', !!link);
+    cursor.classList.toggle('sobre-claro', !!(alvo && alvo.closest('.claro')) && !foto);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => cursor.classList.add('oculto'));
+  (function seguir() {
+    ax += (mx - ax) * .18; ay += (my - ay) * .18;
+    ponto.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+    anel.style.transform = `translate3d(${ax.toFixed(1)}px, ${ay.toFixed(1)}px, 0)`;
+    requestAnimationFrame(seguir);
+  })();
+
+  // Botões magnéticos
+  document.querySelectorAll('.botao, .filtro, .cabecalho__nav a, .campo__valor').forEach(b => {
+    b.classList.add('magnetico');
+    b.addEventListener('pointermove', e => {
+      const r = b.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      b.style.transform = `translate(${(dx * .25).toFixed(1)}px, ${(dy * .35).toFixed(1)}px)`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+
+  // Inclinação 3D nas fotos dos cards
+  document.querySelectorAll('.obra__midia, .membro__foto').forEach(m => {
+    m.classList.add('inclina');
+    m.addEventListener('pointermove', e => {
+      const r = m.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      m.classList.add('movendo');
+      m.style.setProperty('--ry', `${(px * 14).toFixed(2)}deg`);
+      m.style.setProperty('--rx', `${(-py * 14).toFixed(2)}deg`);
+    });
+    m.addEventListener('pointerleave', () => { m.classList.remove('movendo'); m.style.setProperty('--rx', '0deg'); m.style.setProperty('--ry', '0deg'); });
+  });
+
+  // Foto dos serviços desliza com o mouse
+  servicos.forEach(s => {
+    const f = s.querySelector('.servico__foto');
+    s.addEventListener('pointermove', e => {
+      const r = s.getBoundingClientRect();
+      f.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width - .5) * -24).toFixed(1)}px`);
+      f.style.setProperty('--my', `${(((e.clientY - r.top) / r.height - .5) * -24).toFixed(1)}px`);
+    });
+    s.addEventListener('pointerleave', () => { f.style.setProperty('--mx', '0px'); f.style.setProperty('--my', '0px'); });
+  });
+
+  // Hero acompanha o mouse
+  hero.addEventListener('pointermove', e => {
+    hero.style.setProperty('--hx', `${((e.clientX / innerWidth - .5) * -24).toFixed(1)}px`);
+    hero.style.setProperty('--hy', `${((e.clientY / innerHeight - .5) * -16).toFixed(1)}px`);
+  });
+}
+
+if (!reduzMovimento) {
+  // Faixa das obras entorta com a velocidade da rolagem
+  const trilho = document.querySelector('.obras__trilho');
+  let yAnt = scrollY, tSkew;
+  aoRolar.push(() => {
+    const v = scrollY - yAnt; yAnt = scrollY;
+    trilho.style.setProperty('--skew', `${limitar(v * -.12, -6, 6).toFixed(2)}deg`);
+    clearTimeout(tSkew); tSkew = setTimeout(() => trilho.style.setProperty('--skew', '0deg'), 120);
+  });
+
+  // Números da ficha contam ao entrar (o texto final é o mesmo do original)
+  const obsNum = new IntersectionObserver(entradas => entradas.forEach(e => {
+    if (!e.isIntersecting) return;
+    obsNum.unobserve(e.target);
+    const dd = e.target, original = dd.textContent, m = original.match(/^(\d+)(.*)$/);
+    if (!m) return;
+    const fim = +m[1], t0 = performance.now();
+    (function passo(t) {
+      const p = limitar((t - t0) / 1400);
+      dd.textContent = Math.round(fim * (1 - Math.pow(1 - p, 3))) + m[2];
+      if (p < 1) requestAnimationFrame(passo); else dd.textContent = original;
+    })(t0);
+  }), { threshold: .6 });
+  document.querySelectorAll('.ficha dd').forEach(dd => obsNum.observe(dd));
+}
+
 /* ---------- Âncoras ---------- */
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const href = a.getAttribute('href');
