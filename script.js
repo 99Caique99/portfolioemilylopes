@@ -167,7 +167,37 @@ if (frase && !reduzMovimento) {
   });
 }
 
-/* ---------- Fundos em parallax (manifesto e Social Media): a foto anda a ~18% da velocidade do texto ---------- */
+/* ---------- Fotos de fundo pré-filtradas num canvas (filtro CSS numa camada grande em movimento pesa a cada quadro) ---------- */
+{
+  const temFiltro = 'filter' in (document.createElement('canvas').getContext('2d') || {});
+  if (temFiltro) document.querySelectorAll('.manifesto__foto, .fundo-parallax__foto').forEach(el => {
+    const cs = getComputedStyle(el);
+    const url = (cs.backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1];
+    if (!url) return;
+    const filtro = cs.filter, pos = cs.backgroundPosition.split(' ').map(v => parseFloat(v) / 100);
+    const img = new Image();
+    img.decoding = 'async';
+    const tela = document.createElement('canvas');
+    tela.className = 'fundo-canvas';
+    const desenhar = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h || !img.naturalWidth) return;
+      tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
+      const ctx = tela.getContext('2d');
+      const esc = Math.max(tela.width / img.naturalWidth, tela.height / img.naturalHeight);
+      const dw = img.naturalWidth * esc, dh = img.naturalHeight * esc;
+      ctx.filter = filtro;
+      ctx.drawImage(img, (tela.width - dw) * (pos[0] || .5), (tela.height - dh) * (pos[1] ?? .5), dw, dh);
+      if (!tela.isConnected) { el.prepend(tela); el.classList.add('pre-filtrada'); }
+    };
+    img.onload = desenhar;
+    img.src = url;
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(desenhar, 200); });
+  });
+}
+
+/* ---------- Fundos em parallax (manifesto, Social Media e book): a foto anda a ~70% da velocidade do texto ---------- */
 if (!reduzMovimento) {
   document.querySelectorAll('.manifesto__foto, .fundo-parallax__foto').forEach(foto => {
     const secao = foto.closest('.manifesto, .fundo-parallax');
@@ -175,7 +205,7 @@ if (!reduzMovimento) {
       const r = secao.getBoundingClientRect();
       if (r.bottom < -50 || r.top > innerHeight + 50) return;
       const centro = r.top + r.height / 2 - innerHeight / 2;
-      foto.style.transform = `translate3d(0, ${(centro * .18).toFixed(1)}px, 0)`;
+      foto.style.transform = `translate3d(0, ${(centro * -.3).toFixed(1)}px, 0)`; // a foto anda mais devagar que a página
     });
   });
 }
@@ -296,7 +326,9 @@ if (cilindro && !reduzMovimento) {
     cards.forEach((c, i) => {
       const dy = formas[i % formas.length][2] * alturaArea * .6 + Math.sin(t / 2200 + fase[i]) * 10;
       const ang = ((i * passo + giro) % 360 + 540) % 360 - 180;
-      c.style.visibility = Math.abs(ang) > 80 ? 'hidden' : 'visible';
+      const a = Math.abs(ang);
+      c.style.visibility = a > 72 ? 'hidden' : 'visible';
+      c.style.opacity = a < 48 ? 1 : Math.max(0, 1 - (a - 48) / 24).toFixed(3);
       c.style.transform = `translateY(calc(-50% + ${dy.toFixed(1)}px)) rotateY(${ang.toFixed(2)}deg) translateZ(${-raio}px)`;
     });
   };
@@ -497,11 +529,16 @@ if (livro) {
     folhas.forEach((f, k) => {
       const virada = k < atual;
       if (anterior !== undefined && f.classList.contains('virada') !== virada) {
-        f.classList.add('virando'); setTimeout(() => f.classList.remove('virando'), 1250);
+        f.classList.add('virando'); setTimeout(() => f.classList.remove('virando'), 1000);
       }
       f.classList.toggle('virada', virada);
       f.classList.toggle('topo', k === atual);
       f.classList.toggle('topo-esq', k === atual - 1);
+      // só mantém na tela as folhas vizinhas da página aberta (as outras ficam escondidas debaixo)
+      const perto = k >= atual - 2 && k <= atual + 1;
+      f.classList.toggle('perto', perto);
+      if (perto) f.classList.remove('longe'); else setTimeout(() => { if (!f.classList.contains('perto')) f.classList.add('longe'); }, 1050);
+      if (perto) f.querySelectorAll('img[loading="lazy"]').forEach(im => { im.loading = 'eager'; });
       f.style.zIndex = virada ? k + 1 : folhas.length - k;
       // profundidade real: a folha de cima fica 1px à frente da de baixo (evita páginas piscando/atravessando)
       f.style.setProperty('--z', `${((virada ? -(k + 1) : folhas.length - k) * 1).toFixed(1)}px`);

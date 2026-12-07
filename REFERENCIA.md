@@ -95,3 +95,5 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 - Galeria 3D: giro desacoplado da rolagem da página; arrastar com inércia e encaixe na foto mais próxima; setas visíveis (desktop), teclado, clique na foto lateral traz para a frente; gira sozinho devagar só após 3,5 s sem interação.
 - Fundo em parallax atrás do book: fotoensaio4 em sépia escuro, com vinheta, para combinar com o couro e o dourado.
 - Correção da animação do book (desktop): cada folha ganha profundidade própria (translateZ de 1px por folha) para não haver páginas coplanares piscando/atravessando na GPU; a opacidade da entrada saiu do elemento 3D (opacity < 1 achata o preserve-3d) e foi para o palco; hover do canto só em dispositivos com hover.
+- Fluidez: fundos em parallax agora são absolutos dentro da seção (sem position:fixed + clip-path) e a foto é pré-filtrada num canvas (sem filtro CSS a cada quadro); no book só as folhas vizinhas ficam visíveis/compostas, sem box-shadow nem texturas por página, brilho sem blur. Virada passou de ~20 para ~60 quadros/s no teste.
+- Galeria 3D: cards esmaecem antes de ficar de lado (sumiu a "linha" na borda da tela).

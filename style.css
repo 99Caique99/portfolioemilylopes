@@ -157,11 +157,11 @@ body.menu-aberto .cabecalho{color:#fff}
 @keyframes descer{0%{transform:scaleY(0)}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
 /* ---------- 4.3 Manifesto ---------- */
-.manifesto{position:relative;z-index:3;background:var(--bg-dark);clip-path:inset(0)}
+.manifesto{position:relative;z-index:3;background:var(--bg-dark);overflow:hidden}
 .manifesto__fixo{position:relative;min-height:170vh;display:flex;align-items:center}
 .manifesto__fixo::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(30,30,30,.9) 0%,rgba(30,30,30,0) 22%,rgba(30,30,30,0) 78%,rgba(30,30,30,.9) 100%)}
 /* Foto de fundo em parallax: fica fixa na tela (recortada pela seção) e desliza devagar enquanto o texto rola por cima */
-.manifesto__foto{position:fixed;left:0;right:0;top:-25vh;height:150vh;background:url('https://i.ibb.co/rGf1XwJj/Whats-App-Image-2026-02-26-at-12-55-42.png') 50% 35%/cover no-repeat;filter:grayscale(1) contrast(1.05) brightness(.8);will-change:transform}
+.manifesto__foto{position:absolute;left:0;right:0;top:-30%;height:160%;background:url('https://i.ibb.co/rGf1XwJj/Whats-App-Image-2026-02-26-at-12-55-42.png') 50% 35%/cover no-repeat;filter:grayscale(1) contrast(1.05) brightness(.8);will-change:transform}
 .manifesto__foto::after{content:"";position:absolute;inset:0;background:rgba(30,30,30,.38)}
 .manifesto__conteudo{position:relative;z-index:2;padding-block:35vh}
 .manifesto__bloco{width:calc((100vw - 2 * var(--gutter)) * .8);margin-inline:auto;text-align:center}
@@ -199,9 +199,9 @@ body.menu-aberto .cabecalho{color:#fff}
 .servicos-bloco{padding-block:var(--section-y);position:relative;z-index:3;background:var(--bg-dark)}
 .servicos-bloco .container{position:relative;z-index:2}
 /* Fundo em parallax (mesmo recurso do manifesto), pedido do Caíque para a área Social Media */
-.fundo-parallax{clip-path:inset(0)}
+.fundo-parallax{overflow:hidden}
 .fundo-parallax::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(30,30,30,.9) 0%,rgba(30,30,30,0) 18%,rgba(30,30,30,0) 75%,rgba(30,30,30,.9) 100%)}
-.fundo-parallax__foto{position:fixed;left:0;right:0;top:-25vh;height:150vh;background:url('https://i.ibb.co/1fBHXtb7/Fotoensaio1.jpg') 50% 35%/cover no-repeat;filter:grayscale(1) contrast(1.05) brightness(.7);will-change:transform}
+.fundo-parallax__foto{position:absolute;left:0;right:0;top:-30%;height:160%;background:url('https://i.ibb.co/1fBHXtb7/Fotoensaio1.jpg') 50% 35%/cover no-repeat;filter:grayscale(1) contrast(1.05) brightness(.7);will-change:transform}
 .fundo-parallax__foto::after{content:"";position:absolute;inset:0;background:rgba(30,30,30,.45)}
 .servicos{display:flex;gap:8px;margin-top:clamp(3rem,6vw,5rem);height:clamp(380px,39vw,520px)}
 .servico{flex:1 1 0;min-width:0;position:relative;overflow:hidden;border-radius:var(--raio-card);background:#2b2b2b;color:#fff;cursor:default;transition:flex-grow .6s var(--ease-io)}
@@ -375,6 +375,10 @@ body.menu-aberto .cabecalho{color:#fff}
 @media (prefers-reduced-motion:reduce){.cursor{display:none}.inclina,.obras__trilho,.hero__midia,.hero__titulo{transform:none!important}}
 
 
+/* fundo já filtrado no canvas: sem filtro CSS por quadro */
+.fundo-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pre-filtrada{background-image:none!important;filter:none!important}
+
 /* ---------- Book de fotos (v7: capa de couro com dourado, entrada em 3D) ---------- */
 .book{--ouro:#D4AF6A;--ouro-claro:#F3E3C3;--ouro-escuro:#9C7A3C;--papel:#F4EFE6;position:relative;z-index:3;padding-block:var(--section-y);background:radial-gradient(ellipse 60% 50% at 50% 62%,rgba(212,175,106,.10),transparent 70%),var(--bg-dark);overflow:hidden}
 .book .titulo{color:var(--ouro-claro)}
@@ -384,8 +388,8 @@ body.menu-aberto .cabecalho{color:#fff}
 .fundo-parallax__foto--book::after{background:radial-gradient(ellipse 70% 60% at 50% 60%,rgba(20,16,12,.35),rgba(20,16,12,.8))}
 .book__palco{position:relative;display:flex;justify-content:center;margin-top:clamp(3rem,6vw,5rem);padding-inline:var(--gutter);perspective:2400px;perspective-origin:50% 30%}
 /* brilho dourado atrás do livro */
-.book__palco::before{content:"";position:absolute;left:50%;top:55%;width:min(90vw,1100px);height:70%;transform:translate(-50%,-50%) scale(.6);background:radial-gradient(closest-side,rgba(212,175,106,.32),rgba(212,175,106,.08) 55%,transparent);filter:blur(30px);opacity:0;transition:opacity 2s var(--ease) .6s,transform 2.4s var(--ease) .6s;pointer-events:none}
-.book.entrou .book__palco::before{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.book__palco::before{content:"";position:absolute;left:50%;top:55%;width:min(90vw,1100px);height:80%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(212,175,106,.26),rgba(212,175,106,.07) 55%,transparent);opacity:0;transition:opacity 2s var(--ease) .6s;pointer-events:none}
+.book.entrou .book__palco::before{opacity:1}
 .book__livro{--pag:min(40vw,440px);--x:0%;position:relative;width:calc(var(--pag) * 2);aspect-ratio:3/2;transform-style:preserve-3d;transform:rotateX(10deg) translateX(var(--x));transition:transform 1.4s cubic-bezier(.645,.045,.355,1);outline:none}
 .book__livro.fechado{--x:-25%}
 .book__livro:focus-visible{outline:1px solid var(--ouro);outline-offset:16px}
@@ -396,25 +400,28 @@ body.menu-aberto .cabecalho{color:#fff}
 .js .book .book__livro{transition:transform 2.2s cubic-bezier(.16,1,.3,1)}
 .js .book.aberto .book__livro{transition:transform 1.4s cubic-bezier(.645,.045,.355,1)}
 /* sombra no "chão" */
-.book__sombra{position:absolute;left:8%;right:8%;bottom:-9%;height:14%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(14px);transform:translateZ(-2px);transition:opacity 1.4s}
+.book__sombra{position:absolute;left:4%;right:4%;bottom:-12%;height:20%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);transform:translateZ(-2px);pointer-events:none}
 /* espessura das páginas (bordas empilhadas) */
 .book__borda{position:absolute;top:1.2%;bottom:1.2%;width:var(--esp,0px);background:repeating-linear-gradient(90deg,#E9E2D5 0 1px,#CFC6B6 1px 2px);transition:width .9s var(--ease);transform:translateZ(-1px)}
 .book__borda--dir{left:100%;border-radius:0 3px 3px 0}
 .book__borda--esq{right:100%;border-radius:3px 0 0 3px}
-.book__folha{--r:0deg;--z:0px;position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(var(--r)) translateZ(var(--z));transition:transform 1.25s cubic-bezier(.645,.045,.355,1);cursor:pointer;will-change:transform}
+.book__folha{--r:0deg;--z:0px;position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(var(--r)) translateZ(var(--z));transition:transform 1s cubic-bezier(.645,.045,.355,1);cursor:pointer}
+/* só as folhas perto da página aberta existem na tela (menos camadas 3D = virada fluida) */
+.book__folha.longe{visibility:hidden}
+.book__folha.perto{will-change:transform}
 .book__folha.virada{--r:-180deg}
 /* a página do topo levanta um pouco o canto no hover */
 @media (hover:hover){.book__folha.topo:not(.virada):hover{--r:-9deg}.book__folha.topo-esq.virada:hover{--r:-171deg}}
-.book__face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--papel);background-image:radial-gradient(rgba(120,100,70,.06) 1px,transparent 1px),linear-gradient(180deg,#F7F3EC,#EFE8DC);background-size:3px 3px,100% 100%;padding:9% 9% 7%;display:flex;flex-direction:column;overflow:hidden;border-radius:0 4px 4px 0}
+.book__face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(180deg,#F7F3EC,#EFE8DC);padding:9% 9% 7%;display:flex;flex-direction:column;border-radius:0 4px 4px 0}
 .book__face--verso{transform:rotateY(180deg);border-radius:4px 0 0 4px}
 /* dobra central */
 .book__face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(60,40,20,.28),rgba(60,40,20,.08) 5%,rgba(0,0,0,0) 14%)}
 .book__face--verso::after{background:linear-gradient(270deg,rgba(60,40,20,.28),rgba(60,40,20,.08) 5%,rgba(0,0,0,0) 14%)}
 /* sombreado que passa pela página enquanto ela vira */
 .book__face::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05));opacity:0}
-.book__folha.virando .book__face::before{animation:sombra-virar 1.25s cubic-bezier(.645,.045,.355,1)}
+.book__folha.virando .book__face::before{animation:sombra-virar 1s cubic-bezier(.645,.045,.355,1)}
 @keyframes sombra-virar{0%,100%{opacity:0}50%{opacity:1}}
-.book__foto{position:relative;flex:1;min-height:0;background:#fff;padding:3.5%;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 24px -8px rgba(60,40,20,.35)}
+.book__foto{position:relative;flex:1;min-height:0;background:#fff;padding:3.5%;outline:1px solid rgba(60,40,20,.12)}
 .book__foto img{width:100%;height:100%;object-fit:cover;display:block}
 .book__num{margin-top:.9rem;display:flex;align-items:center;gap:.6rem;font-size:11px;letter-spacing:.08em;color:var(--ouro-escuro);font-style:italic}
 .book__num::before{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
