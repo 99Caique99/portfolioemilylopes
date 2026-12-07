@@ -102,3 +102,4 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 - Galeria 3D: 12 cards no desktop, fotos carregadas de imediato, cards visíveis até ~86° (5 fotos na tela desde o início).
 - Galeria 3D: gira sozinha só após 5 s parado na seção (acelera suave); rolar a página ou mexer desacelera e encaixa numa foto.
 - 2026-12-07: hero só com a foto principal (fotoherosombra), fixa; removida a montagem que trocava fotos (pedido do Caíque).
+- 2026-12-07: galeria gira sozinha após 2,5 s parada; entradas refeitas só com máscaras/cortinas, stagger e transform/opacity (sem skew, giro ou escala desproporcional); removido o skew da faixa das obras.

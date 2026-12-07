@@ -104,7 +104,7 @@ aoRolar.push(() => { hero.style.visibility = manifesto.getBoundingClientRect().t
 /* ---------- Entradas: blocos aparecem em cascata ---------- */
 const observador = new IntersectionObserver(entradas => {
   entradas.filter(e => e.isIntersecting).forEach((e, n) => {
-    e.target.style.setProperty('--d', `${(n * .09).toFixed(2)}s`);
+    e.target.style.setProperty('--d', `${Math.min(n * .11, .66).toFixed(2)}s`);
     e.target.classList.add('visivel');
     observador.unobserve(e.target);
   });
@@ -370,9 +370,9 @@ if (cilindro && !reduzMovimento) {
           giro += (alvo - giro) * .07;
           if (Math.abs(alvo - giro) < .01) { giro = alvo; alvo = null; }
         } else {
-          // depois de 5 s parado nesta seção, começa a girar sozinho, acelerando suavemente;
+          // depois de 2,5 s parado nesta seção, começa a girar sozinho, acelerando suavemente;
           // ao rolar ou mexer, desacelera e encaixa na foto mais próxima
-          const parado = t - ocioso > 5000;
+          const parado = t - ocioso > 2500;
           velAuto += ((parado ? .045 : 0) - velAuto) * (parado ? .012 : .08);
           giro -= velAuto;
           if (parado) girandoSozinho = true;
@@ -650,15 +650,6 @@ if (ponteiroFino && !reduzMovimento) {
 }
 
 if (!reduzMovimento) {
-  // Faixa das obras entorta com a velocidade da rolagem
-  const trilho = document.querySelector('.obras__trilho');
-  let yAnt = scrollY, tSkew;
-  aoRolar.push(() => {
-    const v = scrollY - yAnt; yAnt = scrollY;
-    trilho.style.setProperty('--skew', `${limitar(v * -.12, -6, 6).toFixed(2)}deg`);
-    clearTimeout(tSkew); tSkew = setTimeout(() => trilho.style.setProperty('--skew', '0deg'), 120);
-  });
-
   // Números da ficha contam ao entrar (o texto final é o mesmo do original)
   const obsNum = new IntersectionObserver(entradas => entradas.forEach(e => {
     if (!e.isIntersecting) return;
