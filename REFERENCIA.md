@@ -86,3 +86,6 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 - Fundo em parallax: a foto P&B do manifesto agora é um plano de fundo que desliza devagar (fixa e recortada pela seção, ~18% da velocidade). O mesmo recurso foi aplicado ao bloco "Social Media", que passou de branco para escuro sobre a foto Fotoensaio1 em P&B.
 - Galeria 3D: 10 cards (6 originais + 4 decorativos) no desktop, 8 no celular, giro ~3× mais lento, menos variação de tamanho e altura, sem sobreposição.
 - **Book de fotos** (pedido do Caíque): livro que folheia depois do portfólio, com todas as 19 fotos do site (montado no JS a partir das <img> existentes, alts copiados). Desktop em página dupla; celular em página única. Setas, teclado, clique e arrastar. Desvio aprovado: novo título "Book de" / "Fotos" (2 textos novos no verify).
+
+## v6 — botão de WhatsApp (07/12)
+- No contato, o número "+55 21 99047-5681" virou o botão "Chamar no WhatsApp" (mesmo link wa.me, nova aba), a pedido do Caíque. Desvio aprovado no verify.

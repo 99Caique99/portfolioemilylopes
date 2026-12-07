@@ -516,7 +516,7 @@ if (ponteiroFino && !reduzMovimento) {
   })();
 
   // Botões magnéticos
-  document.querySelectorAll('.botao, .filtro, .cabecalho__nav a, .campo__valor').forEach(b => {
+  document.querySelectorAll('.botao, .botao-whats, .filtro, .cabecalho__nav a, .campo__valor').forEach(b => {
     b.classList.add('magnetico');
     b.addEventListener('pointermove', e => {
       const r = b.getBoundingClientRect();
