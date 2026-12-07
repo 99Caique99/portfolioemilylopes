@@ -100,3 +100,4 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 - Hero (07/12): no lugar dos cortes secos rápidos, sequência lenta (6,5 s por foto) desenhada em canvas já filtrado, com transições alternadas (cortina de baixo, círculo a partir do rosto, cortina lateral, fusão, diagonal) e Ken Burns ancorado no rosto; enquadramento com foco em 18% da altura para não cortar cabeças.
 - Fotos flutuantes acima de "Olá, eu sou Emily" ~70% maiores e mais espaçadas.
 - Galeria 3D: 12 cards no desktop, fotos carregadas de imediato, cards visíveis até ~86° (5 fotos na tela desde o início).
+- Galeria 3D: gira sozinha só após 5 s parado na seção (acelera suave); rolar a página ou mexer desacelera e encaixa numa foto.

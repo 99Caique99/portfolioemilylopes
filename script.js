@@ -365,7 +365,7 @@ if (cilindro && !reduzMovimento) {
 
   // Interação: arrastar com inércia e encaixe na foto mais próxima, setas, teclado e clique na foto lateral.
   // O giro não depende mais da rolagem da página; gira sozinho bem devagar só quando ninguém está mexendo.
-  let giro = 0, alvo = null, vel = 0, arrastando = false, moveu = false, xAnt = 0, tAnt = 0, visivel = false, entrou = false, ocioso = 0;
+  let giro = 0, alvo = null, vel = 0, velAuto = 0, girandoSozinho = false, arrastando = false, moveu = false, xAnt = 0, tAnt = 0, visivel = false, entrou = false, ocioso = 0;
   const encaixar = g => Math.round(g / passo) * passo;
   const mexeu = () => { ocioso = performance.now(); };
   new IntersectionObserver(([e]) => {
@@ -407,6 +407,8 @@ if (cilindro && !reduzMovimento) {
     if (e.key === 'ArrowRight') { e.preventDefault(); passar(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); passar(-1); }
   });
+  // rolar a página também conta como mexer: o giro automático para na hora
+  aoRolar.push(mexeu);
   cilindro.addEventListener('mouseenter', mexeu);
   cilindro.addEventListener('mousemove', mexeu);
   const quadro = t => {
@@ -415,7 +417,15 @@ if (cilindro && !reduzMovimento) {
         if (alvo !== null) {
           giro += (alvo - giro) * .07;
           if (Math.abs(alvo - giro) < .01) { giro = alvo; alvo = null; }
-        } else if (t - ocioso > 3500) giro -= .012; // gira sozinho, devagar, quando ninguém mexe
+        } else {
+          // depois de 5 s parado nesta seção, começa a girar sozinho, acelerando suavemente;
+          // ao rolar ou mexer, desacelera e encaixa na foto mais próxima
+          const parado = t - ocioso > 5000;
+          velAuto += ((parado ? .045 : 0) - velAuto) * (parado ? .012 : .08);
+          giro -= velAuto;
+          if (parado) girandoSozinho = true;
+          else if (girandoSozinho && velAuto < .002) { girandoSozinho = false; velAuto = 0; alvo = encaixar(giro); }
+        }
       }
       posicionar(giro, t);
     }
