@@ -1,25 +1,45 @@
 window.__emily = true;
+const raiz = document.documentElement;
 const reduzMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ponteiroFino = matchMedia('(pointer: fine)').matches;
+const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-/* ---------- Entrada do hero ---------- */
-requestAnimationFrame(() => requestAnimationFrame(() => {
-  document.body.classList.add('carregado');
-  document.querySelectorAll('.hero .linha__in').forEach((l, i) => {
-    l.style.transition = `filter 1.2s var(--ease) ${.15 + i * .12}s, opacity 1.2s var(--ease) ${.15 + i * .12}s`;
-    l.style.setProperty('--b', 0);
-  });
-}));
+/* ---------- Rolagem suave (Lenis) ---------- */
+let lenis = null;
+if (window.Lenis && !reduzMovimento) {
+  lenis = new Lenis({ lerp: .1, smoothWheel: true });
+  const rodar = t => { lenis.raf(t); requestAnimationFrame(rodar); };
+  requestAnimationFrame(rodar);
+}
 
-/* ---------- Cabeçalho: troca de cor sobre seções claras ---------- */
+/* ---------- Funções de rolagem num único laço ---------- */
+const aoRolar = [];
+let pedido = false;
+const rodarRolagem = () => { pedido = false; aoRolar.forEach(f => f()); };
+const agendar = () => { if (!pedido) { pedido = true; requestAnimationFrame(rodarRolagem); } };
+addEventListener('scroll', agendar, { passive: true });
+addEventListener('resize', agendar);
+
+/* ---------- Preloader (uma vez por sessão) e entrada do hero ---------- */
+const preloader = document.querySelector('.preloader');
+function entrar() { document.body.classList.add('carregado'); }
+if (raiz.classList.contains('sem-preloader') || reduzMovimento) {
+  requestAnimationFrame(() => requestAnimationFrame(entrar));
+} else {
+  setTimeout(() => {
+    preloader.classList.add('fora');
+    try { sessionStorage.setItem('emily-preloader', '1'); } catch (e) {}
+    entrar();
+    setTimeout(() => preloader.remove(), 400);
+  }, 1500);
+}
+
+/* ---------- Cabeçalho: escuro sobre blocos claros ---------- */
 const cabecalho = document.getElementById('cabecalho-principal');
 const blocosClaros = [...document.querySelectorAll('.claro')];
-function atualizarCabecalho() {
-  const y = 30;
-  cabecalho.classList.toggle('sobre-claro', blocosClaros.some(b => { const r = b.getBoundingClientRect(); return r.top <= y && r.bottom >= y; }));
-}
-addEventListener('scroll', atualizarCabecalho, { passive: true });
-atualizarCabecalho();
+aoRolar.push(() => {
+  cabecalho.classList.toggle('sobre-claro', blocosClaros.some(b => { const r = b.getBoundingClientRect(); return r.top <= 35 && r.bottom >= 35; }));
+});
 
 /* ---------- Menu em tela cheia ---------- */
 const botaoMenu = document.getElementById('botao-menu-hamburguer');
@@ -33,12 +53,14 @@ function abrirMenu() {
   requestAnimationFrame(() => requestAnimationFrame(() => menuMobile.classList.add('aberto')));
   botaoMenu.setAttribute('aria-expanded', 'true');
   document.body.classList.add('menu-aberto');
+  lenis?.stop();
   setTimeout(() => linksMenu[0].focus(), 60);
 }
 function fecharMenu(devolverFoco = true) {
   menuMobile.classList.remove('aberto');
   botaoMenu.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('menu-aberto');
+  lenis?.start();
   fecharTimer = setTimeout(() => { menuMobile.hidden = true; }, 460);
   if (devolverFoco) botaoMenu.focus();
 }
@@ -72,11 +94,11 @@ function animarTexto() {
   setTimeout(animarTexto, deletando ? 45 : 85);
 }
 if (reduzMovimento) elementoTexto.textContent = frases[0];
-else setTimeout(animarTexto, 1000);
+else setTimeout(animarTexto, raiz.classList.contains('sem-preloader') ? 1300 : 2700);
 
-/* ---------- Hero: montagem com cortes secos (camada decorativa sobre a foto real) ---------- */
-const montagem = document.querySelector('.hero__montagem');
+/* ---------- Hero: montagem em cortes secos + some quando o manifesto cobre ---------- */
 const hero = document.getElementById('inicio');
+const montagem = document.querySelector('.hero__montagem');
 if (montagem && !reduzMovimento) {
   const fotoHero = 'https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg';
   const fotos = [...document.querySelectorAll('.projeto__foto img')].map(i => i.getAttribute('src'));
@@ -94,181 +116,214 @@ if (montagem && !reduzMovimento) {
         montagem.style.setProperty('--zoom', zoom);
       }
       setTimeout(cortar, 380 + Math.random() * 220);
-    }, 1400);
+    }, 2600);
   });
 }
+const manifesto = document.querySelector('.manifesto');
+aoRolar.push(() => { hero.style.visibility = manifesto.getBoundingClientRect().top <= 0 ? 'hidden' : 'visible'; });
 
-/* ---------- Hero fixo: some quando a frase já cobriu a tela (as seções seguintes são transparentes) ---------- */
-const declaracao = document.querySelector('.declaracao');
-function esconderHero() {
-  hero.style.visibility = declaracao.getBoundingClientRect().bottom <= innerHeight ? 'hidden' : 'visible';
-}
-addEventListener('scroll', esconderHero, { passive: true }); esconderHero();
+/* ---------- Entradas: blocos aparecem em cascata ---------- */
+const observador = new IntersectionObserver(entradas => {
+  entradas.filter(e => e.isIntersecting).forEach((e, n) => {
+    e.target.style.setProperty('--d', `${(n * .09).toFixed(2)}s`);
+    e.target.classList.add('visivel');
+    observador.unobserve(e.target);
+  });
+}, { rootMargin: '0px 0px -12% 0px' });
+document.querySelectorAll('.revela, .servicos, .rodape__marca, .contato__foto').forEach(el => observador.observe(el));
 
-/* ---------- Letreiro (faixa toda aria-hidden; conteúdo repetido para o loop) ---------- */
-const palavrasLetreiro = ['Fotografia', 'Social Media', 'Retratos', 'Estratégia', 'Momentos', 'Conteúdo', 'Arte'];
-let htmlLetreiro = '';
-for (let i = 0; i < 4; i++) palavrasLetreiro.forEach(p => { htmlLetreiro += `<span>${p}</span><span class="letreiro__sep">◆</span>`; });
-document.getElementById('letreiro-animado').innerHTML = htmlLetreiro;
-
-/* ---------- Revelação: títulos saem do desfoque linha a linha ---------- */
-const observador = new IntersectionObserver(entradas => entradas.forEach(e => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add('visivel');
-  observador.unobserve(e.target);
-}), { rootMargin: '0px 0px -15% 0px' });
-document.querySelectorAll('.revela').forEach(el => observador.observe(el));
-
-/* ---------- Títulos: cada linha sai do desfoque conforme sobe na tela (como na referência) ---------- */
+/* ---------- Títulos: cada linha sai do desfoque conforme sobe na tela ---------- */
 const linhasTitulo = [...document.querySelectorAll('main .linha__in')].filter(l => !l.closest('.hero'));
-function desfocarLinhas() {
+aoRolar.push(() => {
   const vh = innerHeight;
-  linhasTitulo.forEach(l => {
-    const t = l.getBoundingClientRect().top;
-    const b = reduzMovimento ? 0 : Math.min(1, Math.max(0, (t - vh * .6) / (vh * .3)));
+  linhasTitulo.forEach((l, i) => {
+    const t = l.parentElement.getBoundingClientRect().top;
+    const b = reduzMovimento ? 0 : limitar((t - vh * .62) / (vh * .3));
     l.style.setProperty('--b', b.toFixed(3));
   });
-}
-addEventListener('scroll', desfocarLinhas, { passive: true });
-addEventListener('resize', desfocarLinhas);
-desfocarLinhas();
-
-/* ---------- Parallax da foto atrás da frase ---------- */
-const fotoFrase = document.querySelector('.declaracao__foto');
-if (fotoFrase && !reduzMovimento) {
-  const mover = () => {
-    const r = fotoFrase.parentElement.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    fotoFrase.style.transform = `translate3d(0, ${((r.top + r.height / 2 - innerHeight / 2) * -.12).toFixed(1)}px, 0)`;
-  };
-  addEventListener('scroll', mover, { passive: true }); mover();
-}
-
-/* ---------- Frase de posicionamento: palavras espalhadas que se juntam com a rolagem ---------- */
-const frase = document.querySelector('[data-espalhar]');
-if (frase && !reduzMovimento) {
-  const atualizarFrase = () => {
-    const r = frase.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .75)));
-    frase.style.wordSpacing = `${((1 - p) * 2.2).toFixed(3)}em`;
-  };
-  addEventListener('scroll', atualizarFrase, { passive: true });
-  addEventListener('resize', atualizarFrase);
-  atualizarFrase();
-}
-
-/* ---------- Carrosséis das obras: troca automática + swipe ---------- */
-document.querySelectorAll('.carrossel').forEach((carrossel, n) => {
-  const slides = carrossel.querySelectorAll('.carrossel__slide');
-  const pontos = carrossel.querySelectorAll('.carrossel__pontos i');
-  let atual = 0, timer, x0 = null;
-  const ir = i => {
-    slides[atual].classList.remove('ativo'); pontos[atual]?.classList.remove('ativo');
-    atual = (i + slides.length) % slides.length;
-    slides[atual].classList.add('ativo'); pontos[atual]?.classList.add('ativo');
-  };
-  const iniciar = () => { if (reduzMovimento) return; clearInterval(timer); timer = setInterval(() => ir(atual + 1), 3600 + n * 350); };
-  carrossel.addEventListener('pointerdown', e => { x0 = e.clientX; });
-  carrossel.addEventListener('pointerup', e => {
-    if (x0 === null) return;
-    const dx = e.clientX - x0; x0 = null;
-    if (Math.abs(dx) > 40 && e.pointerType !== 'mouse') { ir(atual + (dx < 0 ? 1 : -1)); iniciar(); }
-  });
-  iniciar();
 });
 
-/* ---------- Vídeo toca só quando visível ---------- */
+/* ---------- Manifesto: palavras espalhadas se juntam e acendem com a rolagem ---------- */
+const frase = document.getElementById('manifesto-frase');
+if (frase && !reduzMovimento) {
+  const palavras = frase.textContent.trim().split(/\s+/);
+  frase.textContent = '';
+  const spans = palavras.map((p, i) => {
+    const s = document.createElement('span');
+    s.className = 'p'; s.textContent = p;
+    frase.append(s, i < palavras.length - 1 ? ' ' : '');
+    return s;
+  });
+  const foto = document.querySelector('.manifesto__foto');
+  aoRolar.push(() => {
+    const r = manifesto.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = limitar(-r.top / (r.height - innerHeight));
+    const junta = limitar(p / .45);
+    frase.style.wordSpacing = `${((1 - junta) * 1.6).toFixed(3)}em`;
+    frase.classList.toggle('montado', junta >= 1);
+    const luz = limitar((p - .1) / .6) * spans.length;
+    spans.forEach((s, i) => { s.style.color = `rgba(255,255,255,${(.28 + .72 * limitar(luz - i)).toFixed(2)})`; });
+    foto.style.transform = `translate3d(0, ${(p * -40).toFixed(1)}px, 0) scale(${(1.08 - p * .08).toFixed(3)})`;
+  });
+}
+
+/* ---------- Perfil: fotos decorativas em parallax ---------- */
+const decor = [...document.querySelectorAll('.perfil__decor i')];
+if (decor.length && !reduzMovimento) {
+  const vel = [-.14, -.07, -.2];
+  aoRolar.push(() => {
+    const r = decor[0].parentElement.parentElement.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    decor.forEach((d, i) => { d.style.transform = `translate3d(0, ${((r.top + innerHeight * .2) * vel[i]).toFixed(1)}px, 0)`; });
+  });
+}
+
+/* ---------- Serviços: acordeão (abre no hover, foco ou toque) ---------- */
+const servicos = [...document.querySelectorAll('.servico')];
+const abrirServico = s => servicos.forEach(x => x.classList.toggle('aberto', x === s));
+servicos.forEach(s => {
+  s.addEventListener('mouseenter', () => abrirServico(s));
+  s.addEventListener('focus', () => abrirServico(s));
+  s.addEventListener('click', () => abrirServico(s));
+});
+document.querySelector('.servicos')?.addEventListener('mouseleave', () => abrirServico(servicos[0]));
+abrirServico(servicos[0]);
+
+/* ---------- Obras: filtros, slides automáticos, arrastar e paginação ---------- */
+const obras = [...document.querySelectorAll('.obra')];
+const filtros = [...document.querySelectorAll('.filtro')];
+const areaObras = document.querySelector('[data-arrastar]');
+const paginacao = document.getElementById('paginacao-obras');
+function montarPaginacao() {
+  const visiveis = obras.filter(o => !o.classList.contains('oculta'));
+  const paginas = areaObras.scrollWidth - areaObras.clientWidth > 4 ? visiveis.length : 0;
+  paginacao.innerHTML = '<i></i>'.repeat(paginas);
+  marcarPagina();
+}
+function marcarPagina() {
+  const pontos = paginacao.children;
+  if (!pontos.length) return;
+  const max = areaObras.scrollWidth - areaObras.clientWidth;
+  const i = Math.round(limitar(areaObras.scrollLeft / max) * (pontos.length - 1));
+  [...pontos].forEach((p, k) => p.classList.toggle('ativo', k === i));
+}
+filtros.forEach(f => f.addEventListener('click', () => {
+  const ligar = f.getAttribute('aria-pressed') !== 'true';
+  filtros.forEach(x => x.setAttribute('aria-pressed', String(x === f && ligar)));
+  obras.forEach(o => o.classList.toggle('oculta', ligar && o.dataset.tipo !== f.dataset.tipo));
+  areaObras.scrollLeft = 0;
+  montarPaginacao();
+}));
+areaObras.addEventListener('scroll', marcarPagina, { passive: true });
+addEventListener('resize', montarPaginacao);
+montarPaginacao();
+
+document.querySelectorAll('.carrossel').forEach(carrossel => {
+  const slides = carrossel.querySelectorAll('.carrossel__slide');
+  let atual = 0, timer;
+  const ir = i => { slides[atual].classList.remove('ativo'); atual = (i + slides.length) % slides.length; slides[atual].classList.add('ativo'); };
+  const tocar = () => { if (reduzMovimento) return; clearInterval(timer); timer = setInterval(() => ir(atual + 1), 2500); };
+  const parar = () => clearInterval(timer);
+  if (ponteiroFino) { carrossel.addEventListener('mouseenter', () => { ir(atual + 1); tocar(); }); carrossel.addEventListener('mouseleave', parar); }
+  else new IntersectionObserver(([e]) => e.isIntersecting ? tocar() : parar(), { threshold: .5 }).observe(carrossel);
+});
+
 const obsVideo = new IntersectionObserver(entradas => entradas.forEach(e => {
   if (e.isIntersecting && !reduzMovimento) e.target.play().catch(() => {});
   else e.target.pause();
 }), { threshold: .25 });
 document.querySelectorAll('video[data-auto]').forEach(v => obsVideo.observe(v));
 
-/* ---------- Slider das obras: arrastar com mouse + barra de progresso ---------- */
-document.querySelectorAll('[data-arrastar]').forEach(area => {
-  const barra = area.parentElement.querySelector('.obras__progresso i');
-  const progresso = () => {
-    const max = area.scrollWidth - area.clientWidth;
-    const vis = area.clientWidth / area.scrollWidth;
-    barra?.style.setProperty('--p', max > 0 ? (vis + (1 - vis) * area.scrollLeft / max).toFixed(3) : 1);
-  };
-  area.addEventListener('scroll', progresso, { passive: true });
-  addEventListener('resize', progresso); progresso();
+{
   let ativo = false, x0 = 0, s0 = 0;
-  area.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; ativo = true; x0 = e.clientX; s0 = area.scrollLeft; });
+  areaObras.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; ativo = true; x0 = e.clientX; s0 = areaObras.scrollLeft; });
   addEventListener('pointermove', e => {
     if (!ativo) return;
     const dx = e.clientX - x0;
-    if (Math.abs(dx) > 4) area.classList.add('arrastando');
-    area.scrollLeft = s0 - dx;
+    if (Math.abs(dx) > 4) areaObras.classList.add('arrastando');
+    areaObras.scrollLeft = s0 - dx;
   });
-  addEventListener('pointerup', () => { if (!ativo) return; ativo = false; area.classList.remove('arrastando'); });
-});
+  addEventListener('pointerup', () => { if (!ativo) return; ativo = false; areaObras.classList.remove('arrastando'); });
+}
 
-/* ---------- Portfólio: galeria cilíndrica 3D (cópias aria-hidden completam o anel) ---------- */
+/* ---------- Portfólio: galeria cilíndrica 3D (cópias só com fundo completam o anel) ---------- */
 const cilindro = document.querySelector('[data-cilindro]');
 if (cilindro && !reduzMovimento) {
   const anel = cilindro.querySelector('.cilindro__anel');
   const originais = [...anel.children];
-  // cópias decorativas (aria-hidden) usando também as fotos das obras, para o anel ficar cheio como na referência
-  const fotosExtras = [...document.querySelectorAll('.carrossel__slide')].map(img => img.getAttribute('src'));
-  const totalCards = innerWidth < 768 ? 18 : 26;
-  for (let i = originais.length, k = 0; i < totalCards; i++, k++) {
-    const base = originais[k % originais.length];
-    const copia = base.cloneNode(true);
-    copia.setAttribute('aria-hidden', 'true');
-    const img = copia.querySelector('img');
-    img.alt = '';
-    if (k % 2 === 0 && fotosExtras.length) img.src = fotosExtras[(k / 2) % fotosExtras.length];
-    anel.appendChild(copia);
+  const fotosExtras = [...document.querySelectorAll('.projeto__foto img, .carrossel__slide')].map(img => img.getAttribute('src'));
+  const total = innerWidth < 768 ? 14 : 18;
+  for (let k = 0; originais.length + k < total; k++) {
+    const d = document.createElement('div');
+    d.className = 'projeto-decor';
+    d.setAttribute('aria-hidden', 'true');
+    d.style.backgroundImage = `url("${fotosExtras[(k * 5 + 6) % fotosExtras.length]}")`;
+    anel.appendChild(d);
   }
-  const cards = [...anel.children];
-  const N = cards.length, passoAng = 360 / N;
-  // variação de tamanho, proporção e altura, como as fotos soltas da referência
-  const formas = [[1.15, '3/4', -.05], [.7, '4/5', .28], [.95, '3/4', -.3], [.62, '1/1', .05], [1, '4/5', .24], [.78, '3/4', -.2], [.66, '3/4', .32], [1.05, '3/4', .1], [.72, '1/1', -.32], [.85, '4/5', .02], [.6, '3/4', -.12]];
+  // intercala: original, cópia, original...
+  const cards = [];
+  const copias = [...anel.querySelectorAll('.projeto-decor')];
+  for (let i = 0; cards.length < total; i++) { if (originais[i]) cards.push(originais[i]); if (copias[i * 2]) cards.push(copias[i * 2]); if (copias[i * 2 + 1]) cards.push(copias[i * 2 + 1]); }
+  const N = cards.length, passo = 360 / N;
+  const formas = [[1.1, '28/30', -.04], [.75, '4/5', .26], [.95, '3/4', -.28], [.68, '1/1', .08], [1, '4/5', .22], [.8, '3/4', -.18]];
+  const fase = cards.map((_, i) => i * 1.7);
   let raio = 0, alturaArea = 0;
   const medir = () => {
-    const P = parseFloat(getComputedStyle(cilindro).perspective) || 1000;
-    raio = Math.max(340, Math.min(1000, innerWidth * .46));
+    const P = parseFloat(getComputedStyle(cilindro).perspective) || 1200;
+    raio = Math.max(320, Math.min(980, innerWidth * .46));
     alturaArea = cilindro.clientHeight;
-    // câmera dentro do anel: o card da frente fica um pouco atrás do plano da tela e os laterais "passam" pela câmera
-    anel.style.transform = `translateZ(${(raio - P * .12).toFixed(0)}px)`;
+    anel.style.transform = `translateZ(${(raio - P * .1).toFixed(0)}px)`;
   };
   cards.forEach((c, i) => {
     const [esc, ar] = formas[i % formas.length];
     c.style.setProperty('--w', `calc(var(--w-base) * ${esc})`);
     c.style.setProperty('--ar', ar);
   });
-  const posicionar = giro => {
+  const posicionar = (giro, t) => {
     cards.forEach((c, i) => {
-      const dy = formas[i % formas.length][2] * alturaArea * .62;
-      let ang = ((i * passoAng + giro) % 360 + 540) % 360 - 180;
+      const dy = formas[i % formas.length][2] * alturaArea * .6 + Math.sin(t / 1400 + fase[i]) * 20;
+      const ang = ((i * passo + giro) % 360 + 540) % 360 - 180;
       c.style.visibility = Math.abs(ang) > 80 ? 'hidden' : 'visible';
       c.style.transform = `translateY(calc(-50% + ${dy.toFixed(1)}px)) rotateY(${ang.toFixed(2)}deg) translateZ(${-raio}px)`;
     });
   };
   medir(); addEventListener('resize', medir);
 
-  let giro = 0, vel = .06, extra = 0, arrastando = false, xAnt = 0, ultimoScroll = scrollY, visivel = false;
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(cilindro);
-  addEventListener('scroll', () => { extra += (scrollY - ultimoScroll) * .02; ultimoScroll = scrollY; }, { passive: true });
+  let giro = 0, extra = 0, arrastando = false, xAnt = 0, ultimoY = scrollY, visivel = false, entrou = false;
+  new IntersectionObserver(([e]) => {
+    visivel = e.isIntersecting;
+    if (visivel && !entrou) { entrou = true; cilindro.classList.add('visivel'); extra = 4; } // entra girando rápido e desacelera
+  }, { threshold: .15 }).observe(cilindro);
+  aoRolar.push(() => { extra += (scrollY - ultimoY) * .015; ultimoY = scrollY; });
   cilindro.addEventListener('pointerdown', e => { arrastando = true; xAnt = e.clientX; cilindro.classList.add('arrastando'); cilindro.setPointerCapture(e.pointerId); });
-  cilindro.addEventListener('pointermove', e => { if (!arrastando) return; const dx = e.clientX - xAnt; giro -= dx * .08; extra = -dx * .02; xAnt = e.clientX; });
+  cilindro.addEventListener('pointermove', e => { if (!arrastando) return; const dx = e.clientX - xAnt; giro += dx * .09; extra = dx * .03; xAnt = e.clientX; });
   const soltar = () => { arrastando = false; cilindro.classList.remove('arrastando'); };
   cilindro.addEventListener('pointerup', soltar); cilindro.addEventListener('pointercancel', soltar);
-  const quadro = () => {
+  const quadro = t => {
     if (visivel) {
-      if (!arrastando) giro += vel + extra;
-      extra *= .93;
-      posicionar(giro);
+      if (!arrastando) giro += .05 + extra;
+      extra *= .94;
+      posicionar(giro, t);
     }
     requestAnimationFrame(quadro);
   };
-  posicionar(0);
+  posicionar(0, 0);
   requestAnimationFrame(quadro);
+} else if (cilindro) cilindro.classList.add('visivel');
+
+/* ---------- Contato: foto em parallax ---------- */
+const fotoContato = document.querySelector('.contato__foto i');
+if (fotoContato && !reduzMovimento) {
+  aoRolar.push(() => {
+    const r = fotoContato.closest('.contato__dividido').getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = limitar(-r.top / Math.max(1, r.height - innerHeight));
+    fotoContato.style.transform = `translate3d(0, ${(p * -8).toFixed(2)}%, 0)`;
+  });
 }
 
-/* ---------- Rastro térmico do cursor (canvas em baixa resolução + mapa de cores) ---------- */
+/* ---------- Rastro do cursor: bronze → cobre → âmbar → champanhe → marfim ---------- */
 const tela = document.getElementById('calor');
 if (tela && ponteiroFino && !reduzMovimento) {
   const ctx = tela.getContext('2d');
@@ -280,8 +335,10 @@ if (tela && ponteiroFino && !reduzMovimento) {
     calor = new Float32Array(w * h); img = ctx.createImageData(w, h);
   };
   redimensionar(); addEventListener('resize', redimensionar);
-  // paleta térmica: azul → ciano → verde → amarelo → laranja-vermelho
-  const paradas = [[0, 0, 60, 200, 0], [.12, 0, 120, 210, .55], [.28, 0, 172, 190, .8], [.42, 0, 177, 110, .9], [.58, 230, 200, 42, .92], [.74, 255, 90, 0, .95], [1, 225, 40, 10, .95]];
+  const css = getComputedStyle(raiz);
+  const hex = n => { const v = css.getPropertyValue(`--heat-${n}`).trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16)); };
+  const [c1, c2, c3, c4, c5] = [1, 2, 3, 4, 5].map(hex);
+  const paradas = [[0, ...c1, 0], [.18, ...c1, .45], [.38, ...c2, .7], [.6, ...c3, .85], [.8, ...c4, .9], [1, ...c5, .95]];
   const LUT = new Uint8ClampedArray(256 * 4);
   for (let i = 0; i < 256; i++) {
     const t = i / 255;
@@ -289,7 +346,7 @@ if (tela && ponteiroFino && !reduzMovimento) {
     const a = paradas[k], b = paradas[k + 1], f = (t - a[0]) / (b[0] - a[0]);
     for (let c = 1; c <= 4; c++) LUT[i * 4 + c - 1] = (a[c] + (b[c] - a[c]) * f) * (c === 4 ? 255 : 1);
   }
-  const R = 10;
+  const R = 11;
   const pingar = (cx, cy, forca) => {
     const x0 = Math.max(0, cx - R | 0), x1 = Math.min(w - 1, cx + R | 0), y0 = Math.max(0, cy - R | 0), y1 = Math.min(h - 1, cy + R | 0);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -297,12 +354,15 @@ if (tela && ponteiroFino && !reduzMovimento) {
       if (d2 < 1) { const i = y * w + x; calor[i] = Math.min(1, calor[i] + forca * (1 - d2) ** 2); }
     }
   };
+  // some sobre os blocos brancos, como na referência
+  const sobreClaro = (x, y) => blocosClaros.some(b => { const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
   addEventListener('pointermove', e => {
+    tela.classList.toggle('apagado', sobreClaro(e.clientX, e.clientY));
     const x = e.clientX / ESC, y = e.clientY / ESC;
     if (ultimo) {
       const dist = Math.hypot(x - ultimo[0], y - ultimo[1]);
       const passos = Math.min(24, Math.ceil(dist / 1.5));
-      for (let s = 1; s <= passos; s++) pingar(ultimo[0] + (x - ultimo[0]) * s / passos, ultimo[1] + (y - ultimo[1]) * s / passos, .16);
+      for (let s = 1; s <= passos; s++) pingar(ultimo[0] + (x - ultimo[0]) * s / passos, ultimo[1] + (y - ultimo[1]) * s / passos, .14);
     }
     ultimo = [x, y];
     if (!ativo) { ativo = true; requestAnimationFrame(desenhar); }
@@ -312,7 +372,7 @@ if (tela && ponteiroFino && !reduzMovimento) {
     let soma = 0;
     const d = img.data;
     for (let i = 0; i < calor.length; i++) {
-      const v = calor[i] *= .988;
+      const v = calor[i] *= .965;
       soma += v;
       const j = i * 4;
       if (v < .02) { d[j + 3] = 0; continue; }
@@ -326,9 +386,14 @@ if (tela && ponteiroFino && !reduzMovimento) {
 
 /* ---------- Âncoras ---------- */
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-  const alvo = document.querySelector(a.getAttribute('href'));
+  const href = a.getAttribute('href');
+  const alvo = document.querySelector(href);
   if (!alvo) return;
   e.preventDefault();
-  scrollTo({ top: a.getAttribute('href') === '#inicio' ? 0 : alvo.getBoundingClientRect().top + scrollY, behavior: reduzMovimento ? 'auto' : 'smooth' });
-  history.replaceState(null, '', a.getAttribute('href'));
+  const topo = href === '#inicio' ? 0 : alvo.getBoundingClientRect().top + scrollY;
+  if (lenis) lenis.scrollTo(topo, { duration: 1.4 });
+  else scrollTo({ top: topo, behavior: reduzMovimento ? 'auto' : 'smooth' });
+  history.replaceState(null, '', href);
 }));
+
+rodarRolagem();

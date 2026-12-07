@@ -7,17 +7,25 @@
 <title>Emily Lopes | Fotografia & Social Media</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__emily)document.documentElement.classList.remove('js')},2500)</script>
+<script>
+  document.documentElement.classList.add('js');
+  try { if (sessionStorage.getItem('emily-preloader')) document.documentElement.classList.add('sem-preloader'); } catch (e) {}
+  setTimeout(function () { if (!window.__emily) document.documentElement.classList.remove('js'); }, 2500);
+</script>
 </head>
 <body>
+
+<!-- 4.0 Preloader (decorativo) -->
+<div class="preloader" aria-hidden="true"><span class="preloader__logo marca">Emily Lopes</span></div>
 
 <div class="grade-fundo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <canvas class="calor" id="calor" aria-hidden="true"></canvas>
 
+<!-- 1.4 Header -->
 <header id="cabecalho-principal" class="cabecalho">
-  <a href="#inicio" class="cabecalho__marca">Emily Lopes</a>
+  <a href="#inicio" class="cabecalho__marca marca">Emily Lopes</a>
   <nav class="cabecalho__nav">
     <a href="#secao-sobre">Sobre</a>
     <a href="#secao-social-media">Social Media</a>
@@ -29,6 +37,7 @@
   </button>
 </header>
 
+<!-- 4.10 Menu -->
 <div id="navegacao-mobile" class="menu-tela" hidden>
   <nav class="menu-tela__links">
     <a href="#secao-sobre">Sobre</a>
@@ -40,7 +49,7 @@
 
 <main>
 
-<!-- Hero: mídia em tela cheia escurecida, H1 largo à esquerda, texto justificado à direita -->
+<!-- 4.1 Hero: fixo, montagem com cortes secos, texto cinza na base -->
 <section id="inicio" class="hero escuro">
   <div class="hero__midia">
     <img src="https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg" alt="Emily Lopes Fotógrafa" width="1600" height="2000" fetchpriority="high" decoding="async">
@@ -49,101 +58,102 @@
   <div class="hero__conteudo container">
     <div class="hero__grade">
       <div>
-        <p class="hero__rotulo entra">Fotografia & Social Media</p>
+        <p class="hero__rotulo revela">Fotografia & Social Media</p>
         <h1 class="hero__titulo">
           <span class="linha"><span class="linha__in">Emily</span></span>
           <span class="linha"><span class="linha__in">Lopes</span></span>
         </h1>
-        <p class="hero__digitacao entra" id="elemento-digitacao"></p>
+        <p class="hero__digitacao" id="elemento-digitacao"></p>
       </div>
-      <div class="hero__lado entra">
-        <p class="hero__intro">Eternizando momentos únicos e construindo presenças digitais autênticas com uma estética visual que transcende.</p>
-        <div class="hero__botoes">
+      <div class="hero__lado">
+        <p class="hero__intro revela">Eternizando momentos únicos e construindo presenças digitais autênticas com uma estética visual que transcende.</p>
+        <div class="hero__botoes revela">
           <a href="#secao-portfolio" class="botao">Ver Portfólio</a>
           <a href="#secao-contato" class="botao botao--contorno">Fale Comigo</a>
         </div>
       </div>
     </div>
-    <p class="hero__rolagem entra">Veja mais</p>
+    <p class="hero__rolagem">Veja mais</p>
   </div>
 </section>
 
-<!-- Faixa de logos → letreiro de palavras -->
-<div class="letreiro escuro" aria-hidden="true">
-  <div class="letreiro__trilho" id="letreiro-animado"></div>
-</div>
-
 <section id="secao-sobre" class="sobre">
-  <!-- Bloco de posicionamento: frase larga com palavras que se juntam ao rolar -->
-  <div class="declaracao escuro">
-    <div class="declaracao__foto" aria-hidden="true" style="--img:url('https://i.ibb.co/xq2p7sNN/fotoensaio2.jpg')"></div>
-    <div class="container">
-      <blockquote class="declaracao__bloco">
-        <p class="declaracao__frase" data-espalhar>"A imagem tem a força de congelar o tempo, enquanto uma boa estratégia tem o poder de eternizar uma marca na mente das pessoas."</p>
-        <p class="declaracao__assinatura">Emily</p>
-      </blockquote>
+  <!-- 4.3 Manifesto: palavras que se montam (fixado no scroll) -->
+  <div class="manifesto escuro">
+    <div class="manifesto__fixo">
+      <div class="manifesto__foto" aria-hidden="true"></div>
+      <div class="container manifesto__conteudo">
+        <blockquote class="manifesto__bloco">
+          <p class="manifesto__frase" id="manifesto-frase">"A imagem tem a força de congelar o tempo, enquanto uma boa estratégia tem o poder de eternizar uma marca na mente das pessoas."</p>
+          <p class="manifesto__assinatura">Emily</p>
+        </blockquote>
+      </div>
     </div>
   </div>
 
-  <!-- Frase de plataforma + "time" (card da Emily) -->
+  <!-- 4.4 Perfil: parágrafo grande + card no formato "time" + números -->
   <div class="perfil escuro">
+    <div class="perfil__decor" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="container">
-      <p class="rotulo rotulo--centro">Sobre mim</p>
-      <h2 class="titulo titulo--medio titulo--centro">
-        <span class="linha"><span class="linha__in">Olá, eu</span></span>
-        <span class="linha"><span class="linha__in">sou <em>Emily</em></span></span>
-      </h2>
       <div class="plataforma-bloco">
         <p class="plataforma revela">Desde que me lembro, a fotografia e a comunicação visual são a minha forma de ver o mundo. Uma câmera e uma estratégia bem definida não são apenas ferramentas — são extensões da essência de uma marca.</p>
         <p class="plataforma revela">Minha paixão é encontrar a beleza nos detalhes, traduzir emoções em imagens e posicionar negócios digitalmente com autenticidade e propósito.</p>
       </div>
-      <figure class="membro revela">
-        <div class="membro__foto">
-          <img src="https://i.ibb.co/rGf1XwJj/Whats-App-Image-2026-02-26-at-12-55-42.png" alt="Emily Lopes" width="800" height="1000" loading="lazy" decoding="async">
-        </div>
-        <figcaption class="membro__legenda">
-          <span class="membro__nome">Emily Lopes</span>
-          <span class="membro__funcao">Fotógrafa & Social Media</span>
-        </figcaption>
-      </figure>
-      <dl class="ficha revela">
-        <div class="ficha__item"><dt>Experiência em Fotografia</dt><dd>4 Anos</dd></div>
-        <div class="ficha__item"><dt>Experiência em Social Media</dt><dd>2 Anos</dd></div>
-        <div class="ficha__item"><dt>Profissonal</dt><dd>Edição</dd></div>
-        <div class="ficha__item"><dt>Artística & Estratégica</dt><dd>Visão</dd></div>
-        <div class="ficha__item"><dt>Memórias</dt><dd>∞</dd></div>
+      <div class="perfil__time">
+        <p class="rotulo rotulo--centro revela">Sobre mim</p>
+        <h2 class="titulo titulo--h3 titulo--centro">
+          <span class="linha"><span class="linha__in">Olá, eu</span></span>
+          <span class="linha"><span class="linha__in">sou <em>Emily</em></span></span>
+        </h2>
+        <figure class="membro card-foto revela">
+          <div class="membro__foto card-foto__midia">
+            <img src="https://i.ibb.co/rGf1XwJj/Whats-App-Image-2026-02-26-at-12-55-42.png" alt="Emily Lopes" width="800" height="1000" loading="lazy" decoding="async">
+            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <figcaption class="membro__legenda">
+            <span class="membro__nome">Emily Lopes</span>
+            <span class="membro__funcao">Fotógrafa & Social Media</span>
+          </figcaption>
+        </figure>
+      </div>
+      <dl class="ficha">
+        <div class="ficha__item revela"><dd>4 Anos</dd><dt>Experiência em Fotografia</dt></div>
+        <div class="ficha__item revela"><dd>2 Anos</dd><dt>Experiência em Social Media</dt></div>
+        <div class="ficha__item revela"><dd>Edição</dd><dt>Profissonal</dt></div>
+        <div class="ficha__item revela"><dd>Visão</dd><dt>Artística & Estratégica</dt></div>
+        <div class="ficha__item revela"><dd>∞</dd><dt>Memórias</dt></div>
       </dl>
     </div>
   </div>
 </section>
 
 <section id="secao-social-media" class="social">
-  <!-- Serviços: seção clara, título gigante centralizado, cards arredondados que se expandem -->
+  <!-- 4.5 Bloco branco: título gigante + serviços em acordeão horizontal -->
   <div class="servicos-bloco claro">
     <div class="container">
-      <p class="rotulo rotulo--centro">Presença Digital</p>
-      <h2 class="titulo titulo--gigante titulo--centro">
+      <p class="rotulo rotulo--centro revela">Presença Digital</p>
+      <h2 class="titulo titulo--mega titulo--centro">
         <span class="linha"><span class="linha__in">Social</span></span>
         <span class="linha"><span class="linha__in">Media</span></span>
       </h2>
-      <p class="intro-centro revela">Estratégias criativas e visuais autênticos para conectar sua marca ao público certo, gerando valor e engajamento real.</p>
+      <p class="subtitulo-centro revela">Estratégias criativas e visuais autênticos para conectar sua marca ao público certo, gerando valor e engajamento real.</p>
       <div class="servicos">
-        <article class="servico revela" style="--cor: var(--azul); --img:url('https://i.ibb.co/bRPQJTRQ/ftcarrosel1jpeg.jpg')">
+        <article class="servico" tabindex="0" style="--img:url('https://i.ibb.co/bRPQJTRQ/ftcarrosel1jpeg.jpg')">
           <div class="servico__foto" aria-hidden="true"></div>
           <h3 class="servico__titulo">Gestão de Redes</h3>
           <p class="servico__texto">Planejamento e administração completa do seu perfil, mantendo consistência, relevância e crescimento orgânico.</p>
         </article>
-        <article class="servico revela" style="--cor: var(--ciano); --img:url('https://i.ibb.co/tPCRGDDZ/fotocarrosselbolsa.jpg')">
+        <article class="servico" tabindex="0" style="--img:url('https://i.ibb.co/jCJXLnv/fotocarroselcomefeito.jpg')">
           <div class="servico__foto" aria-hidden="true"></div>
           <h3 class="servico__titulo">Criação de Conteúdo</h3>
           <p class="servico__texto">Fotos, vídeos e designs exclusivos que transmitem a verdadeira essência e profissionalismo da sua marca.</p>
         </article>
-        <article class="servico revela" style="--cor: var(--verde); --img:url('https://i.ibb.co/qMW2R9Sp/ftcarrosselperfume1.jpg')">
+        <article class="servico" tabindex="0" style="--img:url('https://i.ibb.co/qMW2R9Sp/ftcarrosselperfume1.jpg')">
           <div class="servico__foto" aria-hidden="true"></div>
           <h3 class="servico__titulo">Estratégia Digital</h3>
           <p class="servico__texto">Análise de mercado e definição de posicionamento para atrair e converter seus seguidores em clientes reais.</p>
         </article>
-        <article class="servico revela" style="--cor: var(--laranja); --img:url('https://i.ibb.co/C5C0Lkd7/fotocarroselserum.jpg')">
+        <article class="servico" tabindex="0" style="--img:url('https://i.ibb.co/0yHwjQNf/ftcarroselhidratante.jpg')">
           <div class="servico__foto" aria-hidden="true"></div>
           <h3 class="servico__titulo">Identidade Visual</h3>
           <p class="servico__texto">Desenvolvimento de uma estética única e coesa para destacar o seu negócio na multidão e gerar desejo.</p>
@@ -152,140 +162,158 @@
     </div>
   </div>
 
-  <!-- Obras: no lugar da seção de atletas (título médio centralizado + slider de retratos) -->
+  <!-- 4.6 Obras: título + filtros + fileira de retratos + paginação -->
   <div class="obras-bloco escuro">
     <div class="container">
-      <h3 class="titulo titulo--medio titulo--centro">
+      <h3 class="titulo titulo--h3 titulo--centro">
         <span class="linha"><span class="linha__in">Obras de</span></span>
         <span class="linha"><span class="linha__in">Social Media</span></span>
       </h3>
-      <p class="intro-centro revela">Confira alguns Reels, designs de feed e cases criados para impulsionar marcas e gerar conexões.</p>
+      <p class="subtitulo-centro revela">Confira alguns Reels, designs de feed e cases criados para impulsionar marcas e gerar conexões.</p>
+      <!-- os rótulos dos filtros vêm do texto dos próprios cards (aria-labelledby + CSS), sem duplicar texto -->
+      <div class="filtros revela">
+        <button type="button" class="filtro" data-tipo="post" data-rotulo="Carrossel (Post)" aria-pressed="false" aria-labelledby="tipo-obra-1"></button>
+        <button type="button" class="filtro" data-tipo="video" data-rotulo="Vídeo / Reels" aria-pressed="false" aria-labelledby="tipo-obra-2"></button>
+      </div>
     </div>
     <div class="obras" data-arrastar>
       <div class="obras__trilho">
-        <article class="obra revela">
-          <div class="obra__midia carrossel">
+        <article class="obra card-foto revela" data-tipo="post">
+          <div class="obra__midia card-foto__midia carrossel">
             <img src="https://i.ibb.co/bRPQJTRQ/ftcarrosel1jpeg.jpg" class="carrossel__slide ativo" alt="Slide 1" loading="lazy" decoding="async" draggable="false">
             <img src="https://i.ibb.co/tpHBCjWp/ftcarrosel2.jpg" class="carrossel__slide" alt="Slide 2" loading="lazy" decoding="async" draggable="false">
             <img src="https://i.ibb.co/ds10YvdJ/ftcarrossel3.jpg" class="carrossel__slide" alt="Slide 3" loading="lazy" decoding="async" draggable="false">
-            <div class="carrossel__pontos" aria-hidden="true"><i class="ativo"></i><i></i><i></i></div>
+            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
           </div>
-          <div class="obra__info"><h4 class="obra__nome">Espaço Harmonia</h4><p class="obra__tipo">Carrossel (Post)</p></div>
+          <div class="obra__info"><h4 class="obra__nome">Espaço Harmonia</h4><p class="obra__tipo" id="tipo-obra-1">Carrossel (Post)</p></div>
         </article>
-        <article class="obra revela">
-          <div class="obra__midia">
+        <article class="obra card-foto revela" data-tipo="video">
+          <div class="obra__midia card-foto__midia">
             <video src="https://res.cloudinary.com/dhw2ol7hu/video/upload/v1775665937/VIDEOEHP_epauno.mp4" muted loop playsinline preload="none" disablePictureInPicture data-auto></video>
+            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
           </div>
-          <div class="obra__info"><h4 class="obra__nome">Bastidores & Moda</h4><p class="obra__tipo">Vídeo / Reels</p></div>
+          <div class="obra__info"><h4 class="obra__nome">Bastidores & Moda</h4><p class="obra__tipo" id="tipo-obra-2">Vídeo / Reels</p></div>
         </article>
-        <article class="obra revela">
-          <div class="obra__midia carrossel">
+        <article class="obra card-foto revela" data-tipo="post">
+          <div class="obra__midia card-foto__midia carrossel">
             <img src="https://i.ibb.co/jCJXLnv/fotocarroselcomefeito.jpg" class="carrossel__slide ativo" alt="Slide 1" loading="lazy" decoding="async" draggable="false">
             <img src="https://i.ibb.co/tPCRGDDZ/fotocarrosselbolsa.jpg" class="carrossel__slide" alt="Slide 2" loading="lazy" decoding="async" draggable="false">
             <img src="https://i.ibb.co/G3WFbNjw/ftcarrosselbone.jpg" class="carrossel__slide" alt="Slide 3" loading="lazy" decoding="async" draggable="false">
-            <div class="carrossel__pontos" aria-hidden="true"><i class="ativo"></i><i></i><i></i></div>
+            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
           </div>
           <div class="obra__info"><h4 class="obra__nome">Fotografia de Produto</h4><p class="obra__tipo">Carrossel (Post)</p></div>
         </article>
-        <article class="obra revela">
-          <div class="obra__midia carrossel">
+        <article class="obra card-foto revela" data-tipo="post">
+          <div class="obra__midia card-foto__midia carrossel">
             <img src="https://i.ibb.co/qMW2R9Sp/ftcarrosselperfume1.jpg" class="carrossel__slide ativo" alt="Slide 1" loading="lazy" decoding="async" draggable="false">
             <img src="https://i.ibb.co/0yHwjQNf/ftcarroselhidratante.jpg" class="carrossel__slide" alt="Slide 2" loading="lazy" decoding="async" draggable="false">
             <img src="https://i.ibb.co/GfVvhLVY/ftcarroselbisnaga.jpg" class="carrossel__slide" alt="Slide 3" loading="lazy" decoding="async" draggable="false">
             <img src="https://i.ibb.co/gL2qqnFz/fotocarrosselperfume2.jpg" class="carrossel__slide" alt="Slide 4" loading="lazy" decoding="async" draggable="false">
             <img src="https://i.ibb.co/C5C0Lkd7/fotocarroselserum.jpg" class="carrossel__slide" alt="Slide 5" loading="lazy" decoding="async" draggable="false">
-            <div class="carrossel__pontos" aria-hidden="true"><i class="ativo"></i><i></i><i></i><i></i><i></i></div>
+            <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
           </div>
           <div class="obra__info"><h4 class="obra__nome">Fotografia Cosméticos</h4><p class="obra__tipo">Carrossel (Post)</p></div>
         </article>
       </div>
     </div>
-    <div class="obras__progresso" aria-hidden="true"><i></i></div>
+    <div class="paginacao" id="paginacao-obras" aria-hidden="true"></div>
   </div>
 </section>
 
-<!-- Projetos: título gigante empilhado + galeria cilíndrica 3D -->
+<!-- 4.7 Portfólio: título gigante fixo + galeria 3D em cilindro -->
 <section id="secao-portfolio" class="portfolio escuro">
   <div class="portfolio__cabeca container">
-    <p class="rotulo rotulo--centro">Trabalhos</p>
-    <h2 class="titulo titulo--gigante titulo--centro">
+    <p class="rotulo rotulo--centro revela">Trabalhos</p>
+    <h2 class="titulo titulo--mega titulo--centro">
       <span class="linha"><span class="linha__in">Meu</span></span>
       <span class="linha"><span class="linha__in">Portfólio</span></span>
     </h2>
   </div>
   <div class="cilindro" data-cilindro>
     <div class="cilindro__anel">
-      <article class="projeto">
-        <div class="projeto__foto"><img src="https://i.ibb.co/1fBHXtb7/Fotoensaio1.jpg" alt="Foto 1" loading="lazy" decoding="async" draggable="false"></div>
+      <article class="projeto card-foto">
+        <div class="projeto__foto card-foto__midia"><img src="https://i.ibb.co/1fBHXtb7/Fotoensaio1.jpg" alt="Foto 1" loading="lazy" decoding="async" draggable="false"><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
         <div class="projeto__info"><span class="projeto__num">01</span><h3 class="projeto__cat">Fotografia</h3></div>
       </article>
-      <article class="projeto">
-        <div class="projeto__foto"><img src="https://i.ibb.co/xq2p7sNN/fotoensaio2.jpg" alt="Foto 2" loading="lazy" decoding="async" draggable="false"></div>
+      <article class="projeto card-foto">
+        <div class="projeto__foto card-foto__midia"><img src="https://i.ibb.co/xq2p7sNN/fotoensaio2.jpg" alt="Foto 2" loading="lazy" decoding="async" draggable="false"><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
         <div class="projeto__info"><span class="projeto__num">02</span><h3 class="projeto__cat">Fotografia</h3></div>
       </article>
-      <article class="projeto">
-        <div class="projeto__foto"><img src="https://i.ibb.co/TMvh6Qht/fotoensaio3.jpg" alt="Foto 3" loading="lazy" decoding="async" draggable="false"></div>
+      <article class="projeto card-foto">
+        <div class="projeto__foto card-foto__midia"><img src="https://i.ibb.co/TMvh6Qht/fotoensaio3.jpg" alt="Foto 3" loading="lazy" decoding="async" draggable="false"><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
         <div class="projeto__info"><span class="projeto__num">03</span><h3 class="projeto__cat">Fotografia</h3></div>
       </article>
-      <article class="projeto">
-        <div class="projeto__foto"><img src="https://i.ibb.co/BHTWgQd2/fotoensaio4.jpg" alt="Foto 4" loading="lazy" decoding="async" draggable="false"></div>
+      <article class="projeto card-foto">
+        <div class="projeto__foto card-foto__midia"><img src="https://i.ibb.co/BHTWgQd2/fotoensaio4.jpg" alt="Foto 4" loading="lazy" decoding="async" draggable="false"><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
         <div class="projeto__info"><span class="projeto__num">04</span><h3 class="projeto__cat">Fotografia</h3></div>
       </article>
-      <article class="projeto">
-        <div class="projeto__foto"><img src="https://i.ibb.co/23zpnB65/446115342-25653322487615775-119440603793763474-n.jpg" alt="Foto 5" loading="lazy" decoding="async" draggable="false"></div>
+      <article class="projeto card-foto">
+        <div class="projeto__foto card-foto__midia"><img src="https://i.ibb.co/23zpnB65/446115342-25653322487615775-119440603793763474-n.jpg" alt="Foto 5" loading="lazy" decoding="async" draggable="false"><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
         <div class="projeto__info"><span class="projeto__num">05</span><h3 class="projeto__cat">Fotografia</h3></div>
       </article>
-      <article class="projeto">
-        <div class="projeto__foto"><img src="https://i.ibb.co/fPVzWnk/312988634-5004994656267720-2911632521434790177-n.jpg" alt="Foto 6" loading="lazy" decoding="async" draggable="false"></div>
+      <article class="projeto card-foto">
+        <div class="projeto__foto card-foto__midia"><img src="https://i.ibb.co/fPVzWnk/312988634-5004994656267720-2911632521434790177-n.jpg" alt="Foto 6" loading="lazy" decoding="async" draggable="false"><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
         <div class="projeto__info"><span class="projeto__num">06</span><h3 class="projeto__cat">Fotografia</h3></div>
       </article>
     </div>
   </div>
   <div class="container portfolio__pe">
-    <p class="intro-lado revela">Uma curadoria com os meus melhores cliques e ensaios fotográficos.</p>
+    <p class="portfolio__texto revela">Uma curadoria com os meus melhores cliques e ensaios fotográficos.</p>
   </div>
 </section>
 
-<!-- Contato: CTA dividido (foto P&B à esquerda, painel branco à direita) -->
+<!-- 4.8 Contato: (a) painel dividido + (b) bloco escuro com card de vidro -->
 <section id="secao-contato" class="contato">
-  <div class="contato__foto" aria-hidden="true" style="--img:url('https://i.ibb.co/BHTWgQd2/fotoensaio4.jpg')"></div>
-  <div class="contato__painel claro">
-    <p class="rotulo">Vamos contar a sua história</p>
-    <h2 class="titulo titulo--cta">
-      <span class="linha"><span class="linha__in">Sua essência em</span></span>
-      <span class="linha"><span class="linha__in">Arte</span></span>
-    </h2>
-    <p class="contato__texto revela">Entre em contato e me permita eternizar seus melhores momentos através do meu olhar.</p>
-    <div class="contato__botoes revela">
-      <a href="https://wa.me/5521990475681" target="_blank" rel="noopener" class="botao botao--escuro">WhatsApp</a>
-      <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="botao botao--escuro-contorno">Instagram</a>
+  <div class="contato__dividido">
+    <div class="contato__foto" aria-hidden="true"><i></i></div>
+    <div class="contato__painel claro">
+      <div class="contato__painel-fixo">
+        <p class="rotulo revela">Vamos contar a sua história</p>
+        <h2 class="titulo titulo--h2">
+          <span class="linha"><span class="linha__in">Sua essência em</span></span>
+          <span class="linha"><span class="linha__in">Arte</span></span>
+        </h2>
+        <p class="contato__texto revela">Entre em contato e me permita eternizar seus melhores momentos através do meu olhar.</p>
+      </div>
+      <div class="contato__calor" aria-hidden="true"></div>
     </div>
-    <div class="contato__valores revela">
-      <a href="https://wa.me/5521990475681" target="_blank" rel="noopener">+55 21 99047-5681</a>
-      <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener">@emilylopes_q</a>
+  </div>
+  <div class="contato__bloco escuro">
+    <div class="container">
+      <div class="vidro revela">
+        <div class="campo">
+          <a href="https://wa.me/5521990475681" target="_blank" rel="noopener" class="campo__rotulo">WhatsApp</a>
+          <a href="https://wa.me/5521990475681" target="_blank" rel="noopener" class="campo__valor">+55 21 99047-5681</a>
+        </div>
+        <div class="campo">
+          <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" class="campo__rotulo">Instagram</a>
+          <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="campo__valor">@emilylopes_q</a>
+        </div>
+      </div>
     </div>
-    <div class="contato__calor" aria-hidden="true"></div>
   </div>
 </section>
 </main>
 
+<!-- 4.9 Rodapé -->
 <footer id="rodape" class="rodape escuro">
   <div class="container">
-    <a href="#inicio" class="rodape__marca">Emily Lopes</a>
-    <nav class="rodape__links">
-      <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener">Instagram</a>
-      <a href="https://wa.me/5521990475681" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="#secao-sobre">Sobre Mim</a>
-      <a href="#secao-portfolio">Portfólio</a>
-      <a href="#secao-social-media">Social Media</a>
-    </nav>
+    <a href="#inicio" class="rodape__marca marca">Emily Lopes</a>
     <div class="rodape__base">
+      <nav class="rodape__links">
+        <a href="https://www.instagram.com/emilylopes_q?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://wa.me/5521990475681" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="#secao-sobre">Sobre Mim</a>
+        <a href="#secao-portfolio">Portfólio</a>
+        <a href="#secao-social-media">Social Media</a>
+      </nav>
       <p>&copy; 2026 Emily Lopes. Todos os direitos reservados.</p>
       <p>Feito por <a href="https://portfoliocaiquealonsolp.netlify.app/" target="_blank" rel="noopener">Caique Alonso</a></p>
     </div>
   </div>
 </footer>
 
+<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 <script src="script.js" defer></script>
 </body>
 </html>

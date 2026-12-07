@@ -70,3 +70,11 @@ Fotos de fundo (frase, serviços, contato) e as cópias da galeria 3D reaproveit
 ## Pendente de medição real (se o Chrome for conectado)
 
 Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing e o comportamento do menu aberto (o vídeo não mostra o menu).
+
+## v4 — PROMPT v2 + ajustes do Caíque (07/12)
+
+- Implementado o PROMPT v2 seção por seção (preloader, header, hero fixo com montagem, manifesto montado pela rolagem, perfil, serviços em acordeão em bloco branco, obras com filtros e paginação, cilindro 3D, contato dividido + card de vidro, rodapé com logo gigante, menu em tela cheia).
+- **Rastro do cursor:** paleta trocada de azul→vermelho para bronze/cobre/âmbar/champanhe/marfim (`--heat-1..5` = #3A2A22, #7A4A30, #B87A4B, #D9B27C, #F3E3C3), a pedido do Caíque. O brilho do contato usa as mesmas cores.
+- **Letreiro removido** a pedido do Caíque ("tá feio"). Única divergência do verify: `palavras do letreiro` (0/7), intencional.
+- **Entradas mais dinâmicas** (pedido do Caíque): foto do hero abre de baixo com zoom e as linhas do título sobem girando; títulos de seção sobem/giram/saem do desfoque pela rolagem; blocos sobem 60px em cascata; cards com foto abrem a moldura de baixo com a foto saindo do zoom; números da ficha crescem; serviços sobem em sequência; o cilindro entra de longe girando rápido e desacelera; foto do contato abre lateralmente.
+- Desvios do prompt: links do header ficam visíveis no desktop (ícone só ≤1023px); sem GSAP (rolagem nativa + Lenis); rastro em canvas 2D em vez de WebGL; FAQ/formulário/"Let's get started" não existem no conteúdo da Emily.
