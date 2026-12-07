@@ -1,86 +1,270 @@
-const cabecalho=document.getElementById('cabecalho-principal');
-const atualizarCabecalho=()=>cabecalho.classList.toggle('rolado',scrollY>50);
-window.addEventListener('scroll',atualizarCabecalho,{passive:true});atualizarCabecalho();
+window.__emily = true;
+const reduzMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ponteiroFino = matchMedia('(pointer: fine)').matches;
 
-const botaoMenu=document.getElementById('botao-menu-hamburguer'),menuMobile=document.getElementById('navegacao-mobile');
-botaoMenu.addEventListener('click',()=>{botaoMenu.classList.toggle('aberto');menuMobile.classList.toggle('visivel')});
-menuMobile.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{botaoMenu.classList.remove('aberto');menuMobile.classList.remove('visivel')}));
+/* ---------- Entrada do hero ---------- */
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  document.body.classList.add('carregado');
+  document.querySelectorAll('.hero .linha').forEach(l => l.classList.add('visivel'));
+}));
 
-const frases=['Eternizando Momentos.','Construindo Marcas.','Capturando Emoções.','Estratégia & Arte.'];
-let indiceFrase=0,indiceCaractere=0,deletando=false;
-const elementoTexto=document.getElementById('elemento-digitacao');
-function animarTexto(){
-  const fraseAtual=frases[indiceFrase];
-  if(!deletando){elementoTexto.textContent=fraseAtual.slice(0,++indiceCaractere);if(indiceCaractere===fraseAtual.length){deletando=true;setTimeout(animarTexto,2600);return}}
-  else{elementoTexto.textContent=fraseAtual.slice(0,--indiceCaractere);if(!indiceCaractere){deletando=false;indiceFrase=(indiceFrase+1)%frases.length;setTimeout(animarTexto,500);return}}
-  setTimeout(animarTexto,deletando?48:90);
+/* ---------- Cabeçalho: troca de cor sobre seções claras ---------- */
+const cabecalho = document.getElementById('cabecalho-principal');
+const blocosClaros = [...document.querySelectorAll('.claro')];
+function atualizarCabecalho() {
+  const y = 30;
+  cabecalho.classList.toggle('sobre-claro', blocosClaros.some(b => { const r = b.getBoundingClientRect(); return r.top <= y && r.bottom >= y; }));
 }
-setTimeout(animarTexto,100);
+addEventListener('scroll', atualizarCabecalho, { passive: true });
+atualizarCabecalho();
 
-const palavrasLetreiro=['Fotografia','Social Media','Retratos','Estratégia','Momentos','Conteúdo','Arte'];
-const conteinerLetreiro=document.getElementById('letreiro-animado');
-let htmlLetreiro='';
-for(let i=0;i<4;i++) palavrasLetreiro.forEach(palavra=>{htmlLetreiro+=`<span>${palavra}</span><span class="ponto-separador">◆</span>`});
-conteinerLetreiro.innerHTML=htmlLetreiro;
-
-if(window.innerWidth>=1024){
-  const canvasElemento=document.getElementById('canvas-fundo');
-  const contexto=canvasElemento.getContext('2d');
-  let largura,altura,particulas=[];
-  const redimensionarCanvas=()=>{
-    largura=canvasElemento.width=canvasElemento.parentElement.offsetWidth;
-    altura=canvasElemento.height=canvasElemento.parentElement.offsetHeight;
-    particulas=[];
-    const quantidade=Math.min(50,Math.floor(largura*altura/15000));
-    for(let i=0;i<quantidade;i++) particulas.push({x:Math.random()*largura,y:Math.random()*altura,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:Math.random()*.7+.2,a:Math.random()*.35+.07});
-  };
-  const desenharCanvas=()=>{
-    contexto.clearRect(0,0,largura,altura);
-    for(let i=0;i<particulas.length;i++) for(let j=i+1;j<particulas.length;j++){
-      const distX=particulas[i].x-particulas[j].x,distY=particulas[i].y-particulas[j].y,distancia=Math.sqrt(distX*distX+distY*distY);
-      if(distancia<100){contexto.beginPath();contexto.moveTo(particulas[i].x,particulas[i].y);contexto.lineTo(particulas[j].x,particulas[j].y);contexto.strokeStyle=`rgba(201,168,124,${.045*(1-distancia/100)})`;contexto.lineWidth=.5;contexto.stroke()}
-    }
-    particulas.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>largura)p.vx*=-1;if(p.y<0||p.y>altura)p.vy*=-1;contexto.beginPath();contexto.arc(p.x,p.y,p.r,0,Math.PI*2);contexto.fillStyle=`rgba(201,168,124,${p.a})`;contexto.fill()});
-    requestAnimationFrame(desenharCanvas);
-  };
-  window.addEventListener('resize',redimensionarCanvas,{passive:true});redimensionarCanvas();desenharCanvas();
+/* ---------- Menu em tela cheia ---------- */
+const botaoMenu = document.getElementById('botao-menu-hamburguer');
+const menuMobile = document.getElementById('navegacao-mobile');
+const linksMenu = [...menuMobile.querySelectorAll('a')];
+let fecharTimer;
+const menuAberto = () => botaoMenu.getAttribute('aria-expanded') === 'true';
+function abrirMenu() {
+  clearTimeout(fecharTimer);
+  menuMobile.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => menuMobile.classList.add('aberto')));
+  botaoMenu.setAttribute('aria-expanded', 'true');
+  document.body.classList.add('menu-aberto');
+  setTimeout(() => linksMenu[0].focus(), 60);
 }
-
-if(window.innerWidth>=1024){
-  const imagemFundo=document.querySelector('.fundo-destaque img');
-  window.addEventListener('scroll',()=>{
-    if(imagemFundo&&scrollY<innerHeight*1.2) imagemFundo.style.transform=`scale(1) translateY(${scrollY*.07}px)`;
-  },{passive:true});
+function fecharMenu(devolverFoco = true) {
+  menuMobile.classList.remove('aberto');
+  botaoMenu.setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('menu-aberto');
+  fecharTimer = setTimeout(() => { menuMobile.hidden = true; }, 460);
+  if (devolverFoco) botaoMenu.focus();
 }
-
-const elementosRevelar=document.querySelectorAll('.revelar-de-baixo,.revelar-da-esquerda,.revelar-da-direita, .item-galeria-midia, .item-fotografia');
-const observadorIntersecao=new IntersectionObserver(entradas=>{
-  entradas.forEach(entrada=>{
-    if(entrada.isIntersecting){
-      const atraso=parseInt(entrada.target.dataset.delay)||0;
-      entrada.target.style.transitionDelay=atraso+'ms';
-      requestAnimationFrame(()=>requestAnimationFrame(()=>entrada.target.classList.add('visivel-na-tela')));
-      observadorIntersecao.unobserve(entrada.target);
-    }
-  });
-},{threshold:.08,rootMargin:'0px 0px -30px 0px'});
-elementosRevelar.forEach(elemento=>observadorIntersecao.observe(elemento));
-
-const carrosseisGaleria = document.querySelectorAll('.carrossel-imagens');
-carrosseisGaleria.forEach(carrossel => {
-  const slidesCarrossel = carrossel.querySelectorAll('.slide-imagem');
-  const containerPontos = carrossel.parentElement.querySelector('.pontos-navegacao');
-  let pontosApoio = [];
-  if (containerPontos) pontosApoio = containerPontos.querySelectorAll('.ponto-carrossel');
-  
-  let indiceAtualSlide = 0;
-  setInterval(() => {
-    slidesCarrossel[indiceAtualSlide].classList.remove('slide-ativo');
-    if (pontosApoio.length > 0) pontosApoio[indiceAtualSlide].classList.remove('slide-ativo');
-    
-    indiceAtualSlide = (indiceAtualSlide + 1) % slidesCarrossel.length;
-    
-    slidesCarrossel[indiceAtualSlide].classList.add('slide-ativo');
-    if (pontosApoio.length > 0) pontosApoio[indiceAtualSlide].classList.add('slide-ativo');
-  }, 2000); 
+botaoMenu.addEventListener('click', () => menuAberto() ? fecharMenu() : abrirMenu());
+linksMenu.forEach(a => a.addEventListener('click', () => fecharMenu(false)));
+document.addEventListener('keydown', e => {
+  if (!menuAberto()) return;
+  if (e.key === 'Escape') fecharMenu();
+  if (e.key === 'Tab') {
+    const focaveis = [botaoMenu, ...linksMenu];
+    const i = focaveis.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); focaveis[focaveis.length - 1].focus(); }
+    else if (!e.shiftKey && i === focaveis.length - 1) { e.preventDefault(); focaveis[0].focus(); }
+  }
 });
+addEventListener('resize', () => { if (innerWidth >= 1024 && menuAberto()) fecharMenu(false); });
+
+/* ---------- Digitação ---------- */
+const frases = ['Eternizando Momentos.', 'Construindo Marcas.', 'Capturando Emoções.', 'Estratégia & Arte.'];
+const elementoTexto = document.getElementById('elemento-digitacao');
+let indiceFrase = 0, indiceCaractere = 0, deletando = false;
+function animarTexto() {
+  const fraseAtual = frases[indiceFrase];
+  if (!deletando) {
+    elementoTexto.textContent = fraseAtual.slice(0, ++indiceCaractere);
+    if (indiceCaractere === fraseAtual.length) { deletando = true; return setTimeout(animarTexto, 2600); }
+  } else {
+    elementoTexto.textContent = fraseAtual.slice(0, --indiceCaractere);
+    if (!indiceCaractere) { deletando = false; indiceFrase = (indiceFrase + 1) % frases.length; return setTimeout(animarTexto, 450); }
+  }
+  setTimeout(animarTexto, deletando ? 45 : 85);
+}
+if (reduzMovimento) elementoTexto.textContent = frases[0];
+else setTimeout(animarTexto, 1000);
+
+/* ---------- Letreiro (faixa toda aria-hidden; conteúdo repetido para o loop) ---------- */
+const palavrasLetreiro = ['Fotografia', 'Social Media', 'Retratos', 'Estratégia', 'Momentos', 'Conteúdo', 'Arte'];
+let htmlLetreiro = '';
+for (let i = 0; i < 4; i++) palavrasLetreiro.forEach(p => { htmlLetreiro += `<span>${p}</span><span class="letreiro__sep">◆</span>`; });
+document.getElementById('letreiro-animado').innerHTML = htmlLetreiro;
+
+/* ---------- Revelação: títulos saem do desfoque linha a linha ---------- */
+const observador = new IntersectionObserver(entradas => entradas.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('visivel');
+  observador.unobserve(e.target);
+}), { rootMargin: '0px 0px -15% 0px' });
+document.querySelectorAll('.revela, main .linha').forEach(el => { if (!el.closest('.hero')) observador.observe(el); });
+
+/* ---------- Frase de posicionamento: palavras espalhadas que se juntam com a rolagem ---------- */
+const frase = document.querySelector('[data-espalhar]');
+if (frase && !reduzMovimento) {
+  const atualizarFrase = () => {
+    const r = frase.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .75)));
+    frase.style.wordSpacing = `${((1 - p) * 1.6).toFixed(3)}em`;
+    frase.style.opacity = (.35 + p * .65).toFixed(3);
+  };
+  addEventListener('scroll', atualizarFrase, { passive: true });
+  addEventListener('resize', atualizarFrase);
+  atualizarFrase();
+}
+
+/* ---------- Carrosséis das obras: troca automática + swipe ---------- */
+document.querySelectorAll('.carrossel').forEach((carrossel, n) => {
+  const slides = carrossel.querySelectorAll('.carrossel__slide');
+  const pontos = carrossel.querySelectorAll('.carrossel__pontos i');
+  let atual = 0, timer, x0 = null;
+  const ir = i => {
+    slides[atual].classList.remove('ativo'); pontos[atual]?.classList.remove('ativo');
+    atual = (i + slides.length) % slides.length;
+    slides[atual].classList.add('ativo'); pontos[atual]?.classList.add('ativo');
+  };
+  const iniciar = () => { if (reduzMovimento) return; clearInterval(timer); timer = setInterval(() => ir(atual + 1), 3600 + n * 350); };
+  carrossel.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  carrossel.addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40 && e.pointerType !== 'mouse') { ir(atual + (dx < 0 ? 1 : -1)); iniciar(); }
+  });
+  iniciar();
+});
+
+/* ---------- Vídeo toca só quando visível ---------- */
+const obsVideo = new IntersectionObserver(entradas => entradas.forEach(e => {
+  if (e.isIntersecting && !reduzMovimento) e.target.play().catch(() => {});
+  else e.target.pause();
+}), { threshold: .25 });
+document.querySelectorAll('video[data-auto]').forEach(v => obsVideo.observe(v));
+
+/* ---------- Slider das obras: arrastar com mouse + barra de progresso ---------- */
+document.querySelectorAll('[data-arrastar]').forEach(area => {
+  const barra = area.parentElement.querySelector('.obras__progresso i');
+  const progresso = () => {
+    const max = area.scrollWidth - area.clientWidth;
+    const vis = area.clientWidth / area.scrollWidth;
+    barra?.style.setProperty('--p', max > 0 ? (vis + (1 - vis) * area.scrollLeft / max).toFixed(3) : 1);
+  };
+  area.addEventListener('scroll', progresso, { passive: true });
+  addEventListener('resize', progresso); progresso();
+  let ativo = false, x0 = 0, s0 = 0;
+  area.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; ativo = true; x0 = e.clientX; s0 = area.scrollLeft; });
+  addEventListener('pointermove', e => {
+    if (!ativo) return;
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 4) area.classList.add('arrastando');
+    area.scrollLeft = s0 - dx;
+  });
+  addEventListener('pointerup', () => { if (!ativo) return; ativo = false; area.classList.remove('arrastando'); });
+});
+
+/* ---------- Portfólio: galeria cilíndrica 3D (cópias aria-hidden completam o anel) ---------- */
+const cilindro = document.querySelector('[data-cilindro]');
+if (cilindro && !reduzMovimento) {
+  const anel = cilindro.querySelector('.cilindro__anel');
+  const originais = [...anel.children];
+  for (let c = 0; c < 3; c++) originais.forEach(card => {
+    const copia = card.cloneNode(true);
+    copia.setAttribute('aria-hidden', 'true');
+    copia.querySelectorAll('img').forEach(img => { img.alt = ''; });
+    anel.appendChild(copia);
+  });
+  const cards = [...anel.children];
+  const N = cards.length, passoAng = 360 / N;
+  // variação de tamanho, proporção e altura, como as fotos soltas da referência
+  const formas = [[1, '3/4', -.2], [.78, '4/5', .24], [1.1, '3/4', .04], [.72, '1/1', -.3], [.95, '3/4', .2], [.85, '4/5', -.08], [.7, '3/4', .3], [1, '4/5', -.26], [.8, '1/1', .1]];
+  let raio = 0, alturaArea = 0;
+  const medir = () => {
+    const P = parseFloat(getComputedStyle(cilindro).perspective) || 1000;
+    raio = Math.max(380, Math.min(1200, innerWidth * .6));
+    alturaArea = cilindro.clientHeight;
+    // câmera dentro do anel: o card da frente fica um pouco atrás do plano da tela e os laterais "passam" pela câmera
+    anel.style.transform = `translateZ(${(raio - P * .12).toFixed(0)}px)`;
+  };
+  cards.forEach((c, i) => {
+    const [esc, ar] = formas[i % formas.length];
+    c.style.setProperty('--w', `calc(var(--w-base) * ${esc})`);
+    c.style.setProperty('--ar', ar);
+  });
+  const posicionar = giro => {
+    cards.forEach((c, i) => {
+      const dy = formas[i % formas.length][2] * alturaArea;
+      let ang = ((i * passoAng + giro) % 360 + 540) % 360 - 180;
+      c.style.visibility = Math.abs(ang) > 75 ? 'hidden' : 'visible';
+      c.style.transform = `translateY(calc(-50% + ${dy.toFixed(1)}px)) rotateY(${ang.toFixed(2)}deg) translateZ(${-raio}px)`;
+    });
+  };
+  medir(); addEventListener('resize', medir);
+
+  let giro = 0, vel = .06, extra = 0, arrastando = false, xAnt = 0, ultimoScroll = scrollY, visivel = false;
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(cilindro);
+  addEventListener('scroll', () => { extra += (scrollY - ultimoScroll) * .02; ultimoScroll = scrollY; }, { passive: true });
+  cilindro.addEventListener('pointerdown', e => { arrastando = true; xAnt = e.clientX; cilindro.classList.add('arrastando'); cilindro.setPointerCapture(e.pointerId); });
+  cilindro.addEventListener('pointermove', e => { if (!arrastando) return; const dx = e.clientX - xAnt; giro -= dx * .08; extra = -dx * .02; xAnt = e.clientX; });
+  const soltar = () => { arrastando = false; cilindro.classList.remove('arrastando'); };
+  cilindro.addEventListener('pointerup', soltar); cilindro.addEventListener('pointercancel', soltar);
+  const quadro = () => {
+    if (visivel) {
+      if (!arrastando) giro += vel + extra;
+      extra *= .93;
+      posicionar(giro);
+    }
+    requestAnimationFrame(quadro);
+  };
+  posicionar(0);
+  requestAnimationFrame(quadro);
+}
+
+/* ---------- Rastro térmico do cursor (canvas em baixa resolução + mapa de cores) ---------- */
+const tela = document.getElementById('calor');
+if (tela && ponteiroFino && !reduzMovimento) {
+  const ctx = tela.getContext('2d');
+  const ESC = 8;
+  let w = 0, h = 0, calor, img, ativo = false, ultimo = null;
+  const redimensionar = () => {
+    w = Math.ceil(innerWidth / ESC); h = Math.ceil(innerHeight / ESC);
+    tela.width = w; tela.height = h;
+    calor = new Float32Array(w * h); img = ctx.createImageData(w, h);
+  };
+  redimensionar(); addEventListener('resize', redimensionar);
+  // paleta térmica: azul → ciano → verde → amarelo → laranja-vermelho
+  const paradas = [[0, 33, 61, 237, 0], [.25, 0, 172, 215, .45], [.5, 0, 177, 129, .7], [.72, 230, 200, 42, .85], [1, 255, 55, 0, .95]];
+  const LUT = new Uint8ClampedArray(256 * 4);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255;
+    let k = 0; while (k < paradas.length - 2 && t > paradas[k + 1][0]) k++;
+    const a = paradas[k], b = paradas[k + 1], f = (t - a[0]) / (b[0] - a[0]);
+    for (let c = 1; c <= 4; c++) LUT[i * 4 + c - 1] = (a[c] + (b[c] - a[c]) * f) * (c === 4 ? 255 : 1);
+  }
+  const R = 7;
+  const pingar = (cx, cy, forca) => {
+    const x0 = Math.max(0, cx - R | 0), x1 = Math.min(w - 1, cx + R | 0), y0 = Math.max(0, cy - R | 0), y1 = Math.min(h - 1, cy + R | 0);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const d2 = ((x - cx) ** 2 + (y - cy) ** 2) / (R * R);
+      if (d2 < 1) { const i = y * w + x; calor[i] = Math.min(1, calor[i] + forca * (1 - d2) ** 2); }
+    }
+  };
+  addEventListener('pointermove', e => {
+    const x = e.clientX / ESC, y = e.clientY / ESC;
+    if (ultimo) {
+      const dist = Math.hypot(x - ultimo[0], y - ultimo[1]);
+      const passos = Math.min(20, Math.ceil(dist / 2));
+      for (let s = 1; s <= passos; s++) pingar(ultimo[0] + (x - ultimo[0]) * s / passos, ultimo[1] + (y - ultimo[1]) * s / passos, .09);
+    }
+    ultimo = [x, y];
+    if (!ativo) { ativo = true; requestAnimationFrame(desenhar); }
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { ultimo = null; });
+  function desenhar() {
+    let soma = 0;
+    const d = img.data;
+    for (let i = 0; i < calor.length; i++) {
+      const v = calor[i] *= .975;
+      soma += v;
+      const j = i * 4;
+      if (v < .02) { d[j + 3] = 0; continue; }
+      const k = Math.min(255, v * 255 | 0) * 4;
+      d[j] = LUT[k]; d[j + 1] = LUT[k + 1]; d[j + 2] = LUT[k + 2]; d[j + 3] = LUT[k + 3];
+    }
+    ctx.putImageData(img, 0, 0);
+    if (soma > .5) requestAnimationFrame(desenhar); else { ativo = false; ctx.clearRect(0, 0, w, h); }
+  }
+}
+
+/* ---------- Âncoras ---------- */
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const alvo = document.querySelector(a.getAttribute('href'));
+  if (!alvo) return;
+  e.preventDefault();
+  scrollTo({ top: a.getAttribute('href') === '#inicio' ? 0 : alvo.getBoundingClientRect().top + scrollY, behavior: reduzMovimento ? 'auto' : 'smooth' });
+  history.replaceState(null, '', a.getAttribute('href'));
+}));
