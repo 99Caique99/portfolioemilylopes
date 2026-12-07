@@ -96,28 +96,55 @@ function animarTexto() {
 if (reduzMovimento) elementoTexto.textContent = frases[0];
 else setTimeout(animarTexto, raiz.classList.contains('sem-preloader') ? 1300 : 2700);
 
-/* ---------- Hero: montagem em cortes secos + some quando o manifesto cobre ---------- */
+/* ---------- Hero: sequência lenta de fotos com transições (máscara, círculo, cortina, fusão) e Ken Burns ---------- */
 const hero = document.getElementById('inicio');
 const montagem = document.querySelector('.hero__montagem');
 if (montagem && !reduzMovimento) {
   const fotoHero = 'https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg';
-  const fotos = [...document.querySelectorAll('.projeto__foto img')].map(i => i.getAttribute('src'));
-  const cortes = [[fotoHero, '50% 30%', 1], ...fotos.map(f => [f, '50% 40%', 1]), [fotoHero, '50% 25%', 1.45], [fotoHero, '50% 20%', 1.7]];
-  const ordem = [0, 1, 7, 2, 3, 8, 4, 5, 6];
-  addEventListener('load', () => {
-    cortes.forEach(([u]) => { const im = new Image(); im.src = u; });
-    let i = 0, ativo = true;
-    new IntersectionObserver(([e]) => { ativo = e.isIntersecting; }).observe(hero);
-    setTimeout(function cortar() {
-      if (ativo && !document.hidden) {
-        const [u, pos, zoom] = cortes[ordem[i++ % ordem.length]];
-        montagem.style.setProperty('--corte', `url("${u}")`);
-        montagem.style.setProperty('--pos', pos);
-        montagem.style.setProperty('--zoom', zoom);
-      }
-      setTimeout(cortar, 380 + Math.random() * 220);
-    }, 2600);
-  });
+  const fotos = [fotoHero, ...[...document.querySelectorAll('.projeto__foto img')].map(i => i.getAttribute('src'))];
+  // enquadramento: foco perto do topo para nunca cortar a cabeça (o corte sobra embaixo)
+  const FOCO_Y = .18;
+  const quadros = [0, 1].map(() => { const c = document.createElement('canvas'); c.className = 'hero__quadro'; montagem.appendChild(c); return c; });
+  const imagens = {};
+  const carregar = u => imagens[u] || (imagens[u] = new Promise(ok => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }));
+  const desenhar = (tela, im) => {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const w = montagem.offsetWidth * 1.12, h = montagem.offsetHeight * 1.12; // margem para o Ken Burns
+    tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
+    const ctx = tela.getContext('2d');
+    const esc = Math.max(tela.width / im.naturalWidth, tela.height / im.naturalHeight);
+    const dw = im.naturalWidth * esc, dh = im.naturalHeight * esc;
+    if ('filter' in ctx) ctx.filter = 'saturate(.45) brightness(.62)';
+    ctx.drawImage(im, (tela.width - dw) / 2, (tela.height - dh) * FOCO_Y, dw, dh);
+  };
+  const entradas = [
+    [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }],                        // cortina de baixo para cima
+    [{ clipPath: 'circle(0% at 50% 35%)' }, { clipPath: 'circle(80% at 50% 35%)' }],              // abre em círculo a partir do rosto
+    [{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)' }],                         // cortina lateral
+    [{ opacity: 0 }, { opacity: 1 }],                                                           // fusão
+    [{ clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)' }, { clipPath: 'polygon(0 0, 130% 0, 100% 100%, 0 100%)' }] // diagonal
+  ];
+  let i = 0, topo = 0, ativo = true, timer;
+  new IntersectionObserver(([e]) => { ativo = e.isIntersecting; }).observe(hero);
+  async function proxima() {
+    clearTimeout(timer);
+    if (!ativo || document.hidden) { timer = setTimeout(proxima, 1000); return; }
+    const url = fotos[i % fotos.length];
+    const im = await carregar(url);
+    carregar(fotos[(i + 1) % fotos.length]); // já baixa a próxima
+    if (!im) { i++; return proxima(); }
+    const tela = quadros[topo = 1 - topo], antiga = quadros[1 - topo];
+    desenhar(tela, im);
+    tela.style.zIndex = 2; antiga.style.zIndex = 1;
+    const [de, para] = entradas[i % entradas.length];
+    tela.animate([de, para], { duration: 1800, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
+    // Ken Burns: aproxima devagar, sempre ancorado perto do rosto
+    const sentido = i % 2 ? 1 : -1;
+    tela.animate([{ transform: `scale(1.12) translate3d(${sentido * 1.5}%, 0, 0)` }, { transform: 'scale(1) translate3d(0, 0, 0)' }], { duration: 9000, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'both' });
+    i++;
+    timer = setTimeout(proxima, 6500);
+  }
+  addEventListener('load', () => { fotos.slice(0, 2).forEach(carregar); setTimeout(proxima, 3500); });
 }
 const manifesto = document.querySelector('.manifesto');
 aoRolar.push(() => { hero.style.visibility = manifesto.getBoundingClientRect().top <= 0 ? 'hidden' : 'visible'; });
@@ -293,9 +320,11 @@ document.querySelectorAll('video[data-auto]').forEach(v => obsVideo.observe(v));
 const cilindro = document.querySelector('[data-cilindro]');
 if (cilindro && !reduzMovimento) {
   const anel = cilindro.querySelector('.cilindro__anel');
+  // as fotos da galeria carregam já, para o anel aparecer completo sem travar ao girar
+  anel.querySelectorAll('img').forEach(im => { im.loading = 'eager'; im.decode?.().catch(() => {}); });
   const originais = [...anel.children];
   const fotosExtras = [...document.querySelectorAll('.projeto__foto img, .carrossel__slide')].map(img => img.getAttribute('src'));
-  const total = innerWidth < 768 ? 8 : 10; // poucos cards para cada foto ficar fácil de ver
+  const total = innerWidth < 768 ? 10 : 12; // espaçados, sem sobreposição
   for (let k = 0; originais.length + k < total; k++) {
     const d = document.createElement('div');
     d.className = 'projeto-decor';
@@ -327,8 +356,8 @@ if (cilindro && !reduzMovimento) {
       const dy = formas[i % formas.length][2] * alturaArea * .6 + Math.sin(t / 2200 + fase[i]) * 10;
       const ang = ((i * passo + giro) % 360 + 540) % 360 - 180;
       const a = Math.abs(ang);
-      c.style.visibility = a > 72 ? 'hidden' : 'visible';
-      c.style.opacity = a < 48 ? 1 : Math.max(0, 1 - (a - 48) / 24).toFixed(3);
+      c.style.visibility = a > 86 ? 'hidden' : 'visible';
+      c.style.opacity = a < 68 ? 1 : Math.max(0, 1 - (a - 68) / 18).toFixed(3);
       c.style.transform = `translateY(calc(-50% + ${dy.toFixed(1)}px)) rotateY(${ang.toFixed(2)}deg) translateZ(${-raio}px)`;
     });
   };
