@@ -93,3 +93,4 @@ Família tipográfica exata, tamanhos em px nos 4 breakpoints, curvas de easing 
 - Book de fotos v7: capa de couro com logo em dourado e moldura, guarda com monograma, páginas de papel com fotos emolduradas, espessura das páginas, sombreado ao virar, brilho dourado; entrada: o livro chega de longe girando, pousa fechado e a capa abre sozinha.
 - Alinhamento: card de contato e botões centralizados, manifesto centralizado, ficha centralizada, texto do portfólio centralizado; no celular, painel do contato e cards das obras centralizados.
 - Galeria 3D: giro desacoplado da rolagem da página; arrastar com inércia e encaixe na foto mais próxima; setas visíveis (desktop), teclado, clique na foto lateral traz para a frente; gira sozinho devagar só após 3,5 s sem interação.
+- Fundo em parallax atrás do book: fotoensaio4 em sépia escuro, com vinheta, para combinar com o couro e o dourado.

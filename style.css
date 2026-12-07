@@ -378,6 +378,10 @@ body.menu-aberto .cabecalho{color:#fff}
 /* ---------- Book de fotos (v7: capa de couro com dourado, entrada em 3D) ---------- */
 .book{--ouro:#D4AF6A;--ouro-claro:#F3E3C3;--ouro-escuro:#9C7A3C;--papel:#F4EFE6;position:relative;z-index:3;padding-block:var(--section-y);background:radial-gradient(ellipse 60% 50% at 50% 62%,rgba(212,175,106,.10),transparent 70%),var(--bg-dark);overflow:hidden}
 .book .titulo{color:var(--ouro-claro)}
+.book > .container,.book__palco,.book__controles{position:relative;z-index:2}
+/* foto de fundo em parallax, em tom sépia para casar com o couro e o dourado */
+.fundo-parallax__foto--book{background-image:url('https://i.ibb.co/BHTWgQd2/fotoensaio4.jpg');background-position:50% 40%;filter:grayscale(1) sepia(.55) contrast(1.05) brightness(.5)}
+.fundo-parallax__foto--book::after{background:radial-gradient(ellipse 70% 60% at 50% 60%,rgba(20,16,12,.35),rgba(20,16,12,.8))}
 .book__palco{position:relative;display:flex;justify-content:center;margin-top:clamp(3rem,6vw,5rem);padding-inline:var(--gutter);perspective:2400px;perspective-origin:50% 30%}
 /* brilho dourado atrás do livro */
 .book__palco::before{content:"";position:absolute;left:50%;top:55%;width:min(90vw,1100px);height:70%;transform:translate(-50%,-50%) scale(.6);background:radial-gradient(closest-side,rgba(212,175,106,.32),rgba(212,175,106,.08) 55%,transparent);filter:blur(30px);opacity:0;transition:opacity 2s var(--ease) .6s,transform 2.4s var(--ease) .6s;pointer-events:none}
