@@ -302,20 +302,60 @@ if (cilindro && !reduzMovimento) {
   };
   medir(); addEventListener('resize', medir);
 
-  let giro = 0, extra = 0, arrastando = false, xAnt = 0, ultimoY = scrollY, visivel = false, entrou = false;
+  // Interação: arrastar com inércia e encaixe na foto mais próxima, setas, teclado e clique na foto lateral.
+  // O giro não depende mais da rolagem da página; gira sozinho bem devagar só quando ninguém está mexendo.
+  let giro = 0, alvo = null, vel = 0, arrastando = false, moveu = false, xAnt = 0, tAnt = 0, visivel = false, entrou = false, ocioso = 0;
+  const encaixar = g => Math.round(g / passo) * passo;
+  const mexeu = () => { ocioso = performance.now(); };
   new IntersectionObserver(([e]) => {
     visivel = e.isIntersecting;
-    if (visivel && !entrou) { entrou = true; cilindro.classList.add('visivel'); extra = 1.2; } // entra girando um pouco mais rápido e desacelera
+    if (visivel && !entrou) { entrou = true; cilindro.classList.add('visivel'); alvo = encaixar(giro) - passo * 2; mexeu(); } // entra girando duas fotos e encaixa
   }, { threshold: .15 }).observe(cilindro);
-  aoRolar.push(() => { extra += (scrollY - ultimoY) * .004; ultimoY = scrollY; });
-  cilindro.addEventListener('pointerdown', e => { arrastando = true; xAnt = e.clientX; cilindro.classList.add('arrastando'); cilindro.setPointerCapture(e.pointerId); });
-  cilindro.addEventListener('pointermove', e => { if (!arrastando) return; const dx = e.clientX - xAnt; giro += dx * .09; extra = dx * .015; xAnt = e.clientX; });
-  const soltar = () => { arrastando = false; cilindro.classList.remove('arrastando'); };
-  cilindro.addEventListener('pointerup', soltar); cilindro.addEventListener('pointercancel', soltar);
+  cilindro.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    arrastando = true; moveu = false; xAnt = e.clientX; tAnt = performance.now(); vel = 0; alvo = null; mexeu();
+  });
+  addEventListener('pointermove', e => {
+    if (!arrastando) return;
+    const dx = e.clientX - xAnt, agora = performance.now();
+    if (!moveu && Math.abs(dx) < 4) return;
+    if (!moveu) { moveu = true; cilindro.classList.add('arrastando'); }
+    const d = dx * (180 / (Math.PI * raio)) * 1.1; // o card acompanha o dedo
+    giro += d;
+    vel = d / Math.max(8, agora - tAnt) * 16;
+    xAnt = e.clientX; tAnt = agora; mexeu();
+  });
+  const soltar = () => {
+    if (!arrastando) return;
+    arrastando = false; cilindro.classList.remove('arrastando');
+    if (moveu) alvo = encaixar(giro + vel * 12); // inércia projetada e encaixe
+    mexeu();
+  };
+  addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+  // clique numa foto lateral traz ela para a frente
+  cards.forEach((c, i) => c.addEventListener('click', e => {
+    if (moveu) { e.preventDefault(); return; }
+    const ang = ((i * passo + giro) % 360 + 540) % 360 - 180;
+    if (Math.abs(ang) > passo / 2) { alvo = encaixar(giro - ang); mexeu(); }
+  }));
+  const passar = dir => { alvo = encaixar(alvo ?? giro) - dir * passo; mexeu(); };
+  document.querySelector('[data-cilindro-anterior]')?.addEventListener('click', () => passar(-1));
+  document.querySelector('[data-cilindro-proxima]')?.addEventListener('click', () => passar(1));
+  cilindro.tabIndex = 0;
+  cilindro.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); passar(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); passar(-1); }
+  });
+  cilindro.addEventListener('mouseenter', mexeu);
+  cilindro.addEventListener('mousemove', mexeu);
   const quadro = t => {
     if (visivel) {
-      if (!arrastando) giro += .018 + extra;
-      extra *= .95;
+      if (!arrastando) {
+        if (alvo !== null) {
+          giro += (alvo - giro) * .07;
+          if (Math.abs(alvo - giro) < .01) { giro = alvo; alvo = null; }
+        } else if (t - ocioso > 3500) giro -= .012; // gira sozinho, devagar, quando ninguém mexe
+      }
       posicionar(giro, t);
     }
     requestAnimationFrame(quadro);

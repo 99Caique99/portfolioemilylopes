@@ -248,6 +248,18 @@ body.menu-aberto .cabecalho{color:#fff}
 .portfolio__cabeca{position:sticky;top:14vh;z-index:1;padding-bottom:20vh}
 .cilindro{--w-base:clamp(150px,20.8vw,300px);position:relative;z-index:2;height:clamp(560px,62vw,880px);margin-top:-26vh;perspective:1200px;cursor:grab;touch-action:pan-y;user-select:none}
 .cilindro.arrastando{cursor:grabbing}
+.cilindro:focus-visible{outline:none}
+.cilindro .projeto,.cilindro .projeto-decor{cursor:pointer}
+.cilindro.arrastando .projeto,.cilindro.arrastando .projeto-decor{cursor:grabbing}
+/* setas da galeria 3D */
+.cilindro__controles{position:relative;z-index:3;display:flex;justify-content:center;align-items:center;gap:1.25rem;margin-top:clamp(.5rem,2vw,1.5rem)}
+.cilindro__botao{width:54px;height:54px;border:1px solid rgba(255,255,255,.45);border-radius:50%;display:grid;place-items:center;transition:background-color .3s,color .3s,border-color .3s}
+.cilindro__botao svg{width:20px;height:20px}
+.cilindro__botao:hover{background:#fff;color:var(--ink-dark);border-color:#fff}
+/* dica de arrastar: pontinho que vai e volta */
+.cilindro__dica{position:relative;width:56px;height:1px;background:rgba(255,255,255,.25)}
+.cilindro__dica i{position:absolute;top:-3px;left:0;width:7px;height:7px;border-radius:50%;background:#fff;animation:dica-arrastar 2.4s var(--ease-io) infinite alternate}
+@keyframes dica-arrastar{to{left:calc(100% - 7px)}}
 .cilindro__anel{position:absolute;inset:0;transform-style:preserve-3d}
 .projeto,.projeto-decor{position:absolute;left:50%;top:50%;width:var(--w,var(--w-base));margin-left:calc(var(--w,var(--w-base)) / -2);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .projeto__foto,.projeto-decor{aspect-ratio:var(--ar,28/30);background:#2a2a2a center/cover no-repeat}
@@ -493,4 +505,5 @@ body.menu-aberto .cabecalho{color:#fff}
   .cilindro__anel{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-inline:var(--gutter)}
   .projeto{position:static;width:auto;margin:0;transform:none!important}
   .contato__dividido{height:auto}
+  .cilindro__controles{display:none}
 }
