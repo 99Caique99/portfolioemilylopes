@@ -96,56 +96,8 @@ function animarTexto() {
 if (reduzMovimento) elementoTexto.textContent = frases[0];
 else setTimeout(animarTexto, raiz.classList.contains('sem-preloader') ? 1300 : 2700);
 
-/* ---------- Hero: sequência lenta de fotos com transições (máscara, círculo, cortina, fusão) e Ken Burns ---------- */
+/* ---------- Hero: só a foto principal, fixa (pedido do Caíque) ---------- */
 const hero = document.getElementById('inicio');
-const montagem = document.querySelector('.hero__montagem');
-if (montagem && !reduzMovimento) {
-  const fotoHero = 'https://i.ibb.co/27YJ6GXZ/fotoherosombra.jpg';
-  const fotos = [fotoHero, ...[...document.querySelectorAll('.projeto__foto img')].map(i => i.getAttribute('src'))];
-  // enquadramento: foco perto do topo para nunca cortar a cabeça (o corte sobra embaixo)
-  const FOCO_Y = .18;
-  const quadros = [0, 1].map(() => { const c = document.createElement('canvas'); c.className = 'hero__quadro'; montagem.appendChild(c); return c; });
-  const imagens = {};
-  const carregar = u => imagens[u] || (imagens[u] = new Promise(ok => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; }));
-  const desenhar = (tela, im) => {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    const w = montagem.offsetWidth * 1.12, h = montagem.offsetHeight * 1.12; // margem para o Ken Burns
-    tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
-    const ctx = tela.getContext('2d');
-    const esc = Math.max(tela.width / im.naturalWidth, tela.height / im.naturalHeight);
-    const dw = im.naturalWidth * esc, dh = im.naturalHeight * esc;
-    if ('filter' in ctx) ctx.filter = 'saturate(.45) brightness(.62)';
-    ctx.drawImage(im, (tela.width - dw) / 2, (tela.height - dh) * FOCO_Y, dw, dh);
-  };
-  const entradas = [
-    [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }],                        // cortina de baixo para cima
-    [{ clipPath: 'circle(0% at 50% 35%)' }, { clipPath: 'circle(80% at 50% 35%)' }],              // abre em círculo a partir do rosto
-    [{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)' }],                         // cortina lateral
-    [{ opacity: 0 }, { opacity: 1 }],                                                           // fusão
-    [{ clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)' }, { clipPath: 'polygon(0 0, 130% 0, 100% 100%, 0 100%)' }] // diagonal
-  ];
-  let i = 0, topo = 0, ativo = true, timer;
-  new IntersectionObserver(([e]) => { ativo = e.isIntersecting; }).observe(hero);
-  async function proxima() {
-    clearTimeout(timer);
-    if (!ativo || document.hidden) { timer = setTimeout(proxima, 1000); return; }
-    const url = fotos[i % fotos.length];
-    const im = await carregar(url);
-    carregar(fotos[(i + 1) % fotos.length]); // já baixa a próxima
-    if (!im) { i++; return proxima(); }
-    const tela = quadros[topo = 1 - topo], antiga = quadros[1 - topo];
-    desenhar(tela, im);
-    tela.style.zIndex = 2; antiga.style.zIndex = 1;
-    const [de, para] = entradas[i % entradas.length];
-    tela.animate([de, para], { duration: 1800, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
-    // Ken Burns: aproxima devagar, sempre ancorado perto do rosto
-    const sentido = i % 2 ? 1 : -1;
-    tela.animate([{ transform: `scale(1.12) translate3d(${sentido * 1.5}%, 0, 0)` }, { transform: 'scale(1) translate3d(0, 0, 0)' }], { duration: 9000, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'both' });
-    i++;
-    timer = setTimeout(proxima, 6500);
-  }
-  addEventListener('load', () => { fotos.slice(0, 2).forEach(carregar); setTimeout(proxima, 3500); });
-}
 const manifesto = document.querySelector('.manifesto');
 aoRolar.push(() => { hero.style.visibility = manifesto.getBoundingClientRect().top <= 0 ? 'hidden' : 'visible'; });
 
